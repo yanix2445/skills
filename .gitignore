@@ -5,3 +5,6 @@ __pycache__/
 *.sqlite3*
 *.eml
 .tmp/
+
+.ruff_cache/
+.venv/

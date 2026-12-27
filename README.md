@@ -19,3 +19,17 @@ Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watc
 Les valeurs de `skills/run-watch/config/settings.json` peuvent être surchargées dans `~/.config/run-watch/settings.json` ou via le chemin RUN_WATCH_CONFIG. Les champs sender et recipient sont facultatifs. Conserver les identifiants hors du dépôt. Le dossier de sortie par défaut est `~/.local/share/run-watch`. Ne pas activer les appels payants sur plusieurs machines, le budget local ne se synchronise pas.
 
 Voir le [guide](skills/run-watch/references/run.md). Les vignettes de démonstration proviennent des publications liées dans examples/demo.json et restent réservées à cet aperçu privé.
+
+## Cloner la bibliothèque
+
+```sh
+git clone git@github.com:yanix2445/skills.git
+cd skills
+sh check.sh
+```
+
+Le contrôle utilise un dossier utilisateur temporaire. Il vérifie les liens pour les deux agents, le diagnostic de run-watch, le budget simulé et le rendu de la newsletter. Il génère une démo hors ligne sans envoyer de courriel. GitHub Actions répète ces contrôles sur les demandes de fusion et les changements de `main`.
+
+## Ajouter un skill
+
+Créer `skills/nom-du-skill/SKILL.md` et y joindre les ressources nécessaires dans le même dossier. Utiliser des chemins relatifs et conserver les secrets hors de Git. Tester avec `sh check.sh`, puis créer un tag propre au skill lors de la publication d’une version. Conserver les tags existants.
