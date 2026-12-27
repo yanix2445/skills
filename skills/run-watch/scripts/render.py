@@ -7,7 +7,7 @@ from html import escape
 import json, sys, re
 
 sys.dont_write_bytecode = True
-from settings import TOPICS, SETTINGS, preview_path
+from settings import TOPICS, SETTINGS
 from scoring import select, duration
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -296,9 +296,7 @@ def render(issue, demo=False, image_dir=None):
         raise ValueError("Missing embedded thumbnail")
     Path("digest.eml").write_bytes(mail)
     Path("digest.md").write_text(md)
-    preview = preview_path()
-    preview.parent.mkdir(parents=True, exist_ok=True)
-    preview.write_text(COLOR_DECLARATION.sub(preview_colors, h))
+    Path("digest.html").write_text(COLOR_DECLARATION.sub(preview_colors, h), encoding="utf-8")
 
 
 if __name__ == "__main__":

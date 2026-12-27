@@ -32,7 +32,6 @@ def configure(values, name):
     if name != "default":
         # Separate archives even with a common workspace. Share the device spending cap.
         cfg["output"] = str(Path(cfg["output"]) / "profiles" / name)
-        cfg["preview"] = ""
         base = profile_path("default")
         device = read(base) if base.is_file() else {}
         cfg["ledger"] = device.get(
@@ -93,11 +92,6 @@ SETTINGS, RULES, TOPICS, SOURCES = configure(
 )
 TREG_ENABLED = SETTINGS["treg"] and os.getenv("RUN_WATCH_NO_TREG") != "1"
 OUTPUT = Path(SETTINGS["output"]).expanduser().resolve()
-
-
-def preview_path():
-    value = SETTINGS["preview"]
-    return Path(value).expanduser() if value else OUTPUT / "digest.html"
 
 
 if __name__ == "__main__" and not TREG_ENABLED:

@@ -75,8 +75,10 @@ cfg["scoring"] = {"limits": [20, 20, 15, 15, 10, 10, 10], "short": 80}
 out = Path(save("art", **cfg)["settings"]["output"])
 assert profiles("sources", "art") == [item]
 assert "disabled" in watch("doctor", profile="art")
-watch("demo", profile="art")
-assert "Architecture" in (out / "digest.html").read_text()
+demo = Path(watch("demo", profile="art").splitlines()[0][5:])
+assert "Architecture" in (demo / "digest.html").read_text()
+assert not (out / "digest.html").exists()
+archives = []
 curl = home / "curl"
 curl.write_text("""#!/bin/sh
 echo '<rss><channel><item><title>Arts</title><link>https://example.org/1</link><pubDate>2026-12-27T01:00:00Z</pubDate></item></channel></rss>'
@@ -102,6 +104,10 @@ for weekly in (False, True):
     folder = Path(watch("render", draft, profile="art").splitlines()[0][5:])
     mail = BytesParser(policy=default).parsebytes((folder / "digest.eml").read_bytes())
     html = mail.get_body(("html",)).get_content()
+    archive = folder / "digest.html"
+    assert (folder / "digest.md").is_file()
+    assert cfg["weekly" if weekly else "daily"] in archive.read_text()
+    archives.append(archive)
     assert mail["Subject"] == cfg["weekly" if weekly else "daily"]
     assert "Résumé" not in html
     assert "Musée &amp; Co" in html and "Arts" in html
@@ -109,6 +115,8 @@ for weekly in (False, True):
         t not in html
         for t in ("Echo", "Yanis", "Nayra", "Architecture", "Cybersécurité")
     )
+assert archives[0] != archives[1] and cfg["daily"] in archives[0].read_text()
+assert not (out / "digest.html").exists()
 watch("record", folder, profile="art")
 assert url in watch("history", profile="art") and url not in watch(
     "history", profile="mixed"

@@ -11,7 +11,6 @@ from settings import (
     ROOT,
     SETTINGS,
     OUTPUT,
-    preview_path,
     read,
 )
 
@@ -36,7 +35,7 @@ for row in read(ROOT / "examples/demo.json")["stories"]:
         raise FileNotFoundError(row[4])
 print("Profile:", PROFILE, "configured:", local.is_file(), "mode:", SETTINGS["mode"])
 print(len(TOPICS), "topics,", sum(s["type"] == "feed" for s in SOURCES), "feeds")
-print("Output:", OUTPUT, "Preview:", preview_path())
+print("Output:", OUTPUT, "HTML archived with each edition")
 print(
     "Mail headers configured:",
     bool(SETTINGS["sender"] and SETTINGS["recipient"]),

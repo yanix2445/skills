@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import argparse, subprocess, json, os, re
 from datetime import datetime, timezone
 from pathlib import Path
-from settings import TOPICS, SETTINGS, ROOT, OUTPUT, preview_path, read
+from settings import TOPICS, SETTINGS, ROOT, OUTPUT, read
 
 
 def command(name, *args, cwd=None, stdout=None):
@@ -136,7 +136,7 @@ def main():
         (folder / "edition.json").write_text(
             json.dumps(dict(end=data["window_end"], urls=urls)), encoding="utf-8"
         )
-    print("Preview:", preview_path())
+    print("HTML:", folder / "digest.html")
 
 
 if __name__ == "__main__":

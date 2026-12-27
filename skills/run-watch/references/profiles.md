@@ -31,7 +31,7 @@ Prepare a private local JSON draft outside the skill and Git, with only confirme
 
 Use `python3 -B "$S/scripts/profiles.py" setup NAME --draft FILE` to validate and preview. For later edits replace setup with settings, topics or sources. Arrays replace whole arrays, so merge previous local overrides first. Show the effective folder, edition names, sections, sources and changes. After approval repeat with --save. Run doctor and offer an offline demo. Never save a partial configuration before confirmation.
 
-Use settings NAME, sources NAME and topics NAME without --draft to inspect the effective configuration. The default profile uses ~/.config/run-watch/settings.json. Named profiles use ~/.config/run-watch/profiles/NAME/settings.json and append profiles/NAME to the selected workspace. Their history, previews and archives are independent. Paid access is off by default. Keep the same device ledger for all profiles to avoid multiplying the spending cap.
+Use settings NAME, sources NAME and topics NAME without --draft to inspect the effective configuration. The default profile uses ~/.config/run-watch/settings.json. Named profiles use ~/.config/run-watch/profiles/NAME/settings.json and append profiles/NAME to the selected workspace. Their history and archives are independent. Paid access is off by default. Keep the same device ledger for all profiles to avoid multiplying the spending cap.
 
 ## Imports and selection
 
