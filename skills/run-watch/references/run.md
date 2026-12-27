@@ -2,7 +2,8 @@
 
 Use Python 3.11+ with Europe/Paris zone data. Set S to the absolute skill directory. Run python3 -B "$S/scripts/run.py" followed by one command below. Use Portly where required by host instructions, otherwise invoke directly. No external Python dependencies for collection or rendering.
 
-- doctor checks bundled assets, storage, local settings and curl availability. Only for live collection with Treg enabled and uvx available, check CLI authentication as described in [Treg](treg.md).
+- For a live test, create a private temporary directory and export RUN_WATCH_TEST_DIR with its absolute path for every command in that test. Use the current timestamp with offset as --end for the last 24 hours. Follow daily research with free routes only, then use test FILE. No live history, paid access or delivery operations. Never set this variable for real editions.
+- doctor checks bundled assets, output path, local settings and curl availability. Only for live collection with Treg enabled and uvx available, check CLI authentication as described in [Treg](treg.md).
 - demo renders the bundled 22 items for provided mode or illustrative sections for other profiles offline without a recipient.
 - init creates daily/, weekly/ and .data/watch.sqlite3 under the profile output. Live commands also initialize it. The device budget ledger remains separate.
 - collect fetches daily feeds once and prints a summary. Default cutoff is the latest 18:00 local time. Each window excludes the previous day’s cutoff and includes this one, even across daylight saving changes. For delayed runs use --end with the original ISO cutoff including offset. Retry incomplete feeds with --retry and the same cutoff. Use candidates --end END for the stored stories. Treat missing days as gaps. Backfill a missed day separately using its own cutoff when possible.

@@ -104,6 +104,18 @@ SETTINGS, RULES, TOPICS, SOURCES = configure(
 )
 TREG_ENABLED = SETTINGS["treg"] and os.getenv("RUN_WATCH_NO_TREG") != "1"
 OUTPUT = Path(SETTINGS["output"]).expanduser().resolve()
+sandbox = os.getenv("RUN_WATCH_TEST_DIR")
+if sandbox:
+    scratch = Path(sandbox)
+    if not scratch.is_absolute() or not scratch.is_dir():
+        raise ValueError("Provide a dedicated absolute test directory")
+    OUTPUT = scratch.resolve() / "test-profiles" / PROFILE
+    SETTINGS.update(
+        paid=False,
+        sender="",
+        recipient="",
+        ledger=str(OUTPUT / ".data/test-budget.sqlite3"),
+    )
 
 
 if __name__ == "__main__" and not TREG_ENABLED:

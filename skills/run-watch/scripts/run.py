@@ -39,7 +39,7 @@ def render_issue(args):
     demo = args.mode == "demo"
     file = ROOT / "examples/demo.json" if demo else Path(args.file).resolve()
     data = read(file)
-    if demo and SETTINGS["mode"] != "provided":
+    if demo and (SETTINGS["mode"] != "provided" or SETTINGS.get("scoring")):
         from scoring import LIMITS
 
         data.update(
@@ -71,7 +71,9 @@ def render_issue(args):
             nid, md, html = archive(db, data, result)
         print("Edition:", nid)
     else:
-        folder = Path(tempfile.mkdtemp(prefix="run-watch-"))
+        folder = Path(
+            tempfile.mkdtemp(prefix="run-watch-", dir=os.getenv("RUN_WATCH_TEST_DIR"))
+        )
         print("Run:", folder)
         md, html = folder / "digest.md", folder / "digest.html"
         md.write_text(result["markdown"], encoding="utf-8")
@@ -113,6 +115,8 @@ def main():
     parser.add_argument("--message-id")
     parser.add_argument("--error")
     args = parser.parse_args()
+    if os.getenv("RUN_WATCH_TEST_DIR") and args.mode in ("reserve", "failed", "record"):
+        parser.error("Delivery operations are disabled during tests")
     if args.mode == "doctor":
         subprocess.run(
             [sys.executable, "-B", str(ROOT / "scripts/doctor.py")], check=True

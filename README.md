@@ -1,6 +1,6 @@
 # Bibliothèque de skills
 
-Un dossier autonome par skill dans `skills/`. Les versions Git portent le nom du skill, par exemple `run-watch-v1.0.0`.
+Un dossier autonome par skill dans `skills/`. Les versions Git portent le nom du skill, par exemple `run-watch-v2.0.0`.
 
 ## Installation de run-watch
 
@@ -22,6 +22,7 @@ Lancer `$run-watch setup` dans Codex ou `/run-watch setup` dans Claude Code. L�
 - `$run-watch sources art` et `$run-watch topics art` modifient ses sources et ses rubriques.
 - `$run-watch settings art` règle le dossier, les noms et la présentation.
 - `$run-watch doctor art` vérifie la configuration.
+- `$run-watch test art` analyse les dernières 24 heures dans un dossier temporaire, sans envoi ni appel payant.
 - `$run-watch demo art` produit un aperçu fictif hors ligne.
 - `$run-watch daily art` et `$run-watch weekly art` préparent une édition sans envoi.
 

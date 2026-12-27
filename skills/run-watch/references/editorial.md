@@ -2,7 +2,7 @@
 
 Write in French for the active audience. Use the resolved topics without quotas. Only for provided technology coverage, include AI vendors and agents, IT-Connect, CERT-FR, systems and networks, web and software development, cloud, hardware, Apple, design and emerging tools. Never claim personal testing without evidence.
 
-1. Review the resolved sources. When discovery is enabled, run fresh French and international searches around the active sections. Respect exclusions and interests.
+1. For daily research only, review the resolved sources. When discovery is enabled, run fresh French and international searches around the active sections. Respect exclusions and interests.
 2. Compare with the last successful collection. Check the original event, publication time and any revision separately. Group duplicate coverage. Report only the material change in an older story. Separate previews from stable releases and check availability on the actual platform the reader uses.
 3. Use consecutive daily cutoffs for daily news and seven stored daily windows for the weekly review. Weekly skips all network research below. Keep older material as labelled context. Hold undated or future-dated items until verified. Report gaps and quiet areas instead of padding the briefing.
 4. Explain what changed, why it matters to the reader and any useful next step. Reassess sources for accuracy, timely original reporting, relevance and duplication. Add useful discoveries and deprioritize unreliable or repetitive sources. Use social engagement for discovery only.

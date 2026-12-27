@@ -9,7 +9,7 @@ from catalogue import load
 home = Path(tempfile.mkdtemp())
 scripts = Path(__file__).resolve().parent
 env = dict(os.environ, HOME=str(home), PATH=str(home) + os.pathsep + os.environ["PATH"])
-for key in ("RUN_WATCH_CONFIG", "RUN_WATCH_PROFILE"):
+for key in ("RUN_WATCH_CONFIG", "RUN_WATCH_PROFILE", "RUN_WATCH_TEST_DIR"):
     env.pop(key, None)
 
 
@@ -103,6 +103,15 @@ issue = dict(
     ratings=[dict(points=[15, 12, 10, 10, 9, 8, 7], reason="Essai", short="Résumé")],
 )
 assert out == home / "workspace/art"
+env["RUN_WATCH_TEST_DIR"] = str(home)
+watch("collect", "--end", data["end"], profile="art")
+assert (home / "test-profiles/art/.data/watch.sqlite3").is_file()
+assert not (out / ".data/watch.sqlite3").exists()
+assert "Mail headers configured: False Paid routes enabled: False" in watch(
+    "doctor", profile="art"
+)
+watch("reserve", "1", "--provider", "test", profile="art", fail=True)
+env.pop("RUN_WATCH_TEST_DIR")
 for day in range(21, 28):
     end = f"2026-12-{day}T02:00:00Z"
     watch("collect", "--end", end, profile="art")

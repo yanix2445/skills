@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 HOME=$(mktemp -d)
 export HOME
-unset RUN_WATCH_CONFIG RUN_WATCH_PROFILE RUN_WATCH_NO_TREG XDG_CONFIG_HOME XDG_DATA_HOME
+unset RUN_WATCH_TEST_DIR RUN_WATCH_CONFIG RUN_WATCH_PROFILE RUN_WATCH_NO_TREG XDG_CONFIG_HOME XDG_DATA_HOME
 for path in skills/*; do
   test -f "$path/SKILL.md"
   sh link-skills.sh "${path##*/}"
@@ -22,6 +22,8 @@ chmod +x "$HOME/bin/uvx" "$HOME/bin/treg"
 export PATH="$HOME/bin:$PATH"
 unset RUN_WATCH_NO_TREG
 test "$(sh "$scripts/treg.sh" whoami)" = "uvx --python 3.13 --from tools-registry==0.33.0 treg whoami"
+if RUN_WATCH_TEST_DIR="$HOME" sh "$scripts/treg.sh" call paid; then exit 1; fi
+RUN_WATCH_TEST_DIR="$HOME" sh "$scripts/treg.sh" call test:free | grep 'call test:free'
 if RUN_WATCH_NO_TREG=1 sh "$scripts/treg.sh" whoami; then exit 1; fi
 echo '{"treg":false}' > "$HOME/settings.json"
 export RUN_WATCH_CONFIG="$HOME/settings.json"
