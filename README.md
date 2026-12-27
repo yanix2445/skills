@@ -29,7 +29,7 @@ Pour une tâche planifiée, indiquer le profil dans chaque consigne. Le skill ne
 
 ## Configuration privée
 
-Les valeurs de `skills/run-watch/config/settings.json` peuvent être surchargées dans `~/.config/run-watch/settings.json` ou via le chemin RUN_WATCH_CONFIG. Les champs sender et recipient sont facultatifs. Conserver les identifiants hors du dépôt. Le dossier de sortie par défaut est `~/.local/share/run-watch`. Ne pas activer les appels payants sur plusieurs machines, le budget local ne se synchronise pas.
+Les valeurs de `skills/run-watch/config/settings.json` peuvent être surchargées dans `~/.config/run-watch/settings.json` ou via le chemin RUN_WATCH_CONFIG. Les champs sender et recipient sont facultatifs. Conserver les identifiants hors du dépôt. Les nouvelles installations utilisent `~/Documents/Veilles/` par défaut. Un profil nommé `tech` écrit dans `~/Documents/Veilles/tech/`. Les chemins personnalisés et les anciennes bases restent prioritaires. Ne pas activer les appels payants sur plusieurs machines, le budget local ne se synchronise pas.
 
 Voir le [guide](skills/run-watch/references/run.md). Les vignettes de démonstration proviennent des publications liées dans examples/demo.json et restent réservées à cet aperçu privé.
 

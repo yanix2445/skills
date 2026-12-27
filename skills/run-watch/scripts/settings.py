@@ -29,6 +29,16 @@ def profile_path(name):
 def configure(values, name):
     cfg = read(ROOT / "config/settings.json")
     cfg.update(values)
+    # Keep existing archives discoverable when upgrading without an explicit path.
+    if "output" not in values:
+        old = Path.home() / ".local/share/run-watch"
+        roots = [old] if name == "default" else [old / name, old / "profiles" / name]
+        if any(
+            (path / ".data/watch.sqlite3").is_file()
+            or any(path.glob("*/published.json"))
+            for path in roots
+        ):
+            cfg["output"] = str(old)
     if name != "default":
         # Separate archives even with a common workspace. Share the device spending cap.
         root = Path(cfg["output"]).expanduser()

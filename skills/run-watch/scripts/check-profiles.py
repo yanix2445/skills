@@ -52,6 +52,7 @@ def save(name, **cfg):
     return profiles("setup", name, "--draft", draft, "--save")
 
 
+assert "Output: " + str(home.resolve() / "Documents/Veilles") in watch("doctor")
 assert not profiles("setup", "art")["configured"]
 tech = profiles("sources")
 assert sum(r["type"] == "feed" for r in tech) == 204
@@ -194,3 +195,10 @@ for end, expected in [
 print(
     "Profiles, imports, archives, offline weekly reuse, delivery guards and clock changes passed"
 )
+
+legacy_root = home / ".local/share/run-watch"
+(legacy_root / ".data").mkdir(parents=True)
+(legacy_root / ".data/watch.sqlite3").touch()
+assert "Output: " + str(legacy_root.resolve()) in watch("doctor")
+assert str(out.resolve()) in watch("doctor", profile="art")
+print("New, legacy and custom workspaces passed")
