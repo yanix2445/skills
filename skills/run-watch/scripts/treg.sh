@@ -8,7 +8,7 @@ if [ -n "${RUN_WATCH_TEST_DIR:-}" ]; then
   esac
 fi
 if ! command -v uvx >/dev/null 2>&1; then
-  echo 'uvx unavailable. Continue without Treg.' >&2
+  echo 'uvx unavailable. Check Treg MCP in the host agent.' >&2
   exit 127
 fi
 exec uvx --python 3.13 --from tools-registry==0.33.0 treg "$@"

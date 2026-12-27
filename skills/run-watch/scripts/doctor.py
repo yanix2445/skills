@@ -33,6 +33,7 @@ for file in (
     "scripts/run.py",
     "scripts/archive.py",
     "scripts/treg.sh",
+    "scripts/treg-route.py",
 ):
     if not (ROOT / file).is_file():
         raise FileNotFoundError(file)
