@@ -1,0 +1,8 @@
+{
+  "output": "~/.local/share/run-watch",
+  "preview": "",
+  "sender": "",
+  "recipient": "",
+  "paid": false,
+  "ledger": "~/.local/share/run-watch/watch.sqlite3"
+}
