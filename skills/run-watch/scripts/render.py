@@ -7,7 +7,7 @@ from html import escape
 import json, sys, re
 
 sys.dont_write_bytecode = True
-from settings import SETTINGS, preview_path
+from settings import TOPICS, SETTINGS, preview_path
 from scoring import select, duration
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -46,7 +46,7 @@ def stamp(meta):
     dt = datetime.fromisoformat(meta["date"].replace("Z", "+00:00"))
     if dt.tzinfo is None:
         raise ValueError("Source timestamp requires an explicit timezone")
-    dt = dt.astimezone(ZoneInfo("Europe/Paris"))
+    dt = dt.astimezone(ZoneInfo(SETTINGS["timezone"]))
     month = "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.".split()[
         dt.month - 1
     ]
@@ -71,7 +71,7 @@ def block(name, **values):
 
 
 def render(issue, demo=False, image_dir=None):
-    subject = "L’hebdo d’Echo" if issue.get("weekly") else "Le journal d’Echo"
+    subject = SETTINGS["weekly" if issue.get("weekly") else "daily"]
     headline = issue.get("headline", "").strip()
     if not headline:
         raise ValueError(
@@ -98,6 +98,8 @@ def render(issue, demo=False, image_dir=None):
             raise ValueError("Invalid source URL")
         if not row[0].strip() or not row[1].strip() or not row[5].strip():
             raise ValueError("Missing topic, title or source")
+        if row[0] not in TOPICS:
+            raise ValueError("Unknown newsletter section: " + row[0])
         meta = issue["timestamps"][url]
         if not (demo and meta.get("example")):
             stamp(meta)
@@ -122,10 +124,21 @@ def render(issue, demo=False, image_dir=None):
         DATE=escape(issue["date"]),
         READING=reading,
         SUBJECT=escape(subject),
+        BRAND=escape(SETTINGS["brand"]),
         PREVIEW=escape(issue["preview"]),
     )
-    plain = f"Echo · {reading}\n{headline}\n{issue['date']}\n"
-    md = "# " + headline + "\n\n" + subject + " · " + issue["date"] + " · Paris\n"
+    plain = f"{subject} · {reading}\n{headline}\n{issue['date']}\n"
+    md = (
+        "# "
+        + headline
+        + "\n\n"
+        + subject
+        + " · "
+        + issue["date"]
+        + " · "
+        + SETTINGS["timezone"]
+        + "\n"
+    )
     images = []
     groups = {}
     for story in stories:
@@ -213,7 +226,7 @@ def render(issue, demo=False, image_dir=None):
             raise ValueError("Image format")
 
         mime = "png" if data.startswith(b"\x89PNG") else "jpeg"
-        cid = f"news{i}@echo.invalid"
+        cid = f"news{i}@watch.invalid"
         images.append((cid, mime, data))
         bullets = "".join(block("bullet", b=b) for b in points)
         h += block(
@@ -240,8 +253,16 @@ def render(issue, demo=False, image_dir=None):
             + "\n".join("• " + b for b in points)
             + "\n"
         )
-    h += block("footer")
-    plain += "\nSélection pour Yanis par Nayra\n"
+    h += block(
+        "footer",
+        FOOTER=escape(SETTINGS["footer"]),
+        SIGNATURE=escape(SETTINGS["signature"]),
+    )
+    plain += (
+        "\n"
+        + " · ".join(filter(None, [SETTINGS["footer"], SETTINGS["signature"]]))
+        + "\n"
+    )
     m = EmailMessage(policy=SMTP)
     if SETTINGS["sender"]:
         m["From"] = SETTINGS["sender"]

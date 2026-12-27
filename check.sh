@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 HOME=$(mktemp -d)
 export HOME
-unset RUN_WATCH_CONFIG XDG_CONFIG_HOME XDG_DATA_HOME
+unset RUN_WATCH_CONFIG RUN_WATCH_PROFILE RUN_WATCH_NO_TREG XDG_CONFIG_HOME XDG_DATA_HOME
 for path in skills/*; do
   test -f "$path/SKILL.md"
   sh link-skills.sh "${path##*/}"
@@ -12,6 +12,7 @@ scripts=skills/run-watch/scripts
 python3 -B "$scripts/run.py" doctor
 python3 -B "$scripts/check-budget.py"
 python3 -B "$scripts/check-render.py"
+python3 -B "$scripts/check-profiles.py"
 python3 -B "$scripts/run.py" demo
 # Exercise both modes without network access or real credentials.
 mkdir -p "$HOME/bin"

@@ -2,21 +2,21 @@
 
 Apply after the freshness and verification rules in editorial.md. Combine coverage of one event. Exclude ads, stale reposts, undated material and unverified claims. Label prereleases, experiments and practical lessons. Do not rank by popularity. Record exclusions by reason and do not call the shortlist exhaustive.
 
-In each run, look beyond the current stack. Search for agent skills, plugins, MCP servers, Windows tools, Linux and Unix systems, software, hardware and open-source projects. Rotate GitHub Trending and Releases, skills.sh, the official MCP Registry, Show HN, DistroWatch, Windows Insider and specialist media. Validate against maintainers and official releases. Verify supported platforms, pricing, license and permissions where relevant. Never install a discovery. Reward useful unfamiliar ideas even when they have few stars.
+Only for the supplied technology catalogue with discovery enabled, look beyond the current stack. Search for agent skills, plugins, MCP servers, Windows tools, Linux and Unix systems, software, hardware and open-source projects. Rotate GitHub Trending and Releases, skills.sh, the official MCP Registry, Show HN, DistroWatch, Windows Insider and specialist media. Validate against maintainers and official releases. Verify supported platforms, pricing, license and permissions where relevant. Never install a discovery. Reward useful unfamiliar ideas even when they have few stars.
 
 ## Assessment
 
-Give each eligible candidate a brief reason and seven integer marks in this order. Use zero for no evidence, half for limited benefit, maximum for strong direct benefit.
+The following numbers are defaults. Use the resolved profile weights, thresholds and reading times when different. Give each eligible candidate a brief reason and seven integer marks in this order. Use zero for no evidence, half for limited benefit, maximum for strong direct benefit.
 
-1. Relevance to Yanis's interests and goals, 20.
+1. Relevance to the reader’s interests and goals, 20.
 2. Concrete impact or urgency, 20.
 3. Novelty and discovery potential, 15.
-4. Practical value for work, projects or home lab, 15.
+4. Practical value for the active audience, 15.
 5. Learning value, 10.
 6. Evidence quality, 10. Verification is mandatory before scoring.
 7. Longer-term significance, 10.
 
-Use urgent=true only for verified critical risks or imminent changes affecting Yanis. State the affected product, deadline and action in the headline or short copy. Review critical items manually before delivery.
+Use urgent=true only for verified critical risks or imminent changes affecting the reader. State the affected product, deadline and action in the headline or short copy. Review critical items manually before delivery.
 
 ## Rendering
 

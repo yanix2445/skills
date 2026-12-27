@@ -1,14 +1,27 @@
 """Offline diagnostic, no connector or credential access."""
 
-import sys, shutil, re
+import sys, shutil
 from zoneinfo import ZoneInfo
-from settings import TREG_ENABLED, ROOT, SETTINGS, OUTPUT, preview_path, read
+from settings import (
+    TOPICS,
+    SOURCES,
+    PROFILE,
+    local,
+    TREG_ENABLED,
+    ROOT,
+    SETTINGS,
+    OUTPUT,
+    preview_path,
+    read,
+)
 
 assert sys.version_info >= (3, 11), "Use Python 3.11+"
-ZoneInfo("Europe/Paris")
+ZoneInfo(SETTINGS["timezone"])
 for file in (
     "assets/newsletter.html",
     "references/scoring.md",
+    "references/profiles.md",
+    "scripts/profiles.py",
     "references/treg.md",
     "references/editorial.md",
     "references/treg-coverage.md",
@@ -21,20 +34,8 @@ for file in (
 for row in read(ROOT / "examples/demo.json")["stories"]:
     if row[4] and not (ROOT / "examples" / row[4]).is_file():
         raise FileNotFoundError(row[4])
-s = (ROOT / "sources/catalogue.md").read_text(encoding="utf-8")
-feeds = s.split("## Public feeds")[1].split("## People")[0]
-print(
-    len(read(ROOT / "config/topics.json")),
-    "topics,",
-    len(
-        set(
-            re.findall(
-                r"\]\((https://(?!www.youtube.com/(?:@|channel/))[^)]+)\)", feeds
-            )
-        )
-    ),
-    "feeds",
-)
+print("Profile:", PROFILE, "configured:", local.is_file(), "mode:", SETTINGS["mode"])
+print(len(TOPICS), "topics,", sum(s["type"] == "feed" for s in SOURCES), "feeds")
 print("Output:", OUTPUT, "Preview:", preview_path())
 print(
     "Mail headers configured:",

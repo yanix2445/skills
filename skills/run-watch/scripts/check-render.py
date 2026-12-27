@@ -12,7 +12,7 @@ from render import render, template
 
 assert (
     sha256(template.encode()).hexdigest()
-    == "3650172effd28311169d7f22db7f3bafc42fc820aa19ee616fda0628acf43670"
+    == "b9d5e9330fa0e57e9537218f003dbc3229610c8e98f77745e4d2ea7bb25f3211"
 ), "Review changes to the approved newsletter"
 url = "https://example.org/news?a=1&b=2"
 issue = dict(
@@ -22,7 +22,7 @@ issue = dict(
     preview="Aperçu",
     stories=[
         [
-            "IA",
+            "IA et nouveaux modèles",
             "Sujet & test",
             "Résumé",
             [],
@@ -49,7 +49,7 @@ def generate(data, demo=False):
         return BytesParser(policy=default).parsebytes(save.call_args.args[0])
 
 
-for weekly, subject in [(False, "Le journal d’Echo"), (True, "L’hebdo d’Echo")]:
+for weekly, subject in [(False, "Le journal du jour"), (True, "L’hebdo")]:
     mail = generate(dict(issue, weekly=weekly))
     html = mail.get_body(("html",)).get_content()
     assert mail["Subject"] == subject and html.count("<a ") == 1
@@ -58,7 +58,7 @@ for weekly, subject in [(False, "Le journal d’Echo"), (True, "L’hebdo d’Ec
     assert "Sujet & test" in mail.get_body(("plain",)).get_content()
 
 old = dict(issue, window_end="2026-12-29T00:00:00Z")
-assert generate(dict(old, weekly=True))["Subject"] == "L’hebdo d’Echo"
+assert generate(dict(old, weekly=True))["Subject"] == "L’hebdo"
 sample = dict(issue, timestamps={url: dict(example=True)})
 assert not generate(sample, True)["To"]
 for bad in [

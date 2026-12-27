@@ -14,6 +14,19 @@ python3 -B skills/run-watch/scripts/run.py demo
 
 Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.11+, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif et passe exclusivement par sa CLI, sans MCP. Le lanceur utilise uniquement `uvx`. En son absence, la veille continue sans Treg, sans installation automatique ni recours au MCP. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Aucun envoi automatique.
 
+## Première utilisation
+
+Lancer `$run-watch setup` dans Codex ou `/run-watch setup` dans Claude Code. L’agent propose le catalogue technologique fourni, des retouches ciblées ou un catalogue indépendant (Markdown, JSON, CSV, OPML ou création accompagnée). Il fait valider les rubriques et les préférences avant l’enregistrement.
+
+- `$run-watch setup art` crée une veille distincte.
+- `$run-watch sources art` et `$run-watch topics art` modifient ses sources et ses rubriques.
+- `$run-watch settings art` règle le dossier, les noms et la présentation.
+- `$run-watch doctor art` vérifie la configuration.
+- `$run-watch demo art` produit un aperçu fictif hors ligne.
+- `$run-watch daily art` et `$run-watch weekly art` préparent une édition sans envoi.
+
+Pour une tâche planifiée, indiquer le profil dans chaque consigne. Le skill ne crée aucune programmation. Voir le [guide des profils](skills/run-watch/references/profiles.md) pour les formats et réglages.
+
 ## Configuration privée
 
 Les valeurs de `skills/run-watch/config/settings.json` peuvent être surchargées dans `~/.config/run-watch/settings.json` ou via le chemin RUN_WATCH_CONFIG. Les champs sender et recipient sont facultatifs. Conserver les identifiants hors du dépôt. Le dossier de sortie par défaut est `~/.local/share/run-watch`. Ne pas activer les appels payants sur plusieurs machines, le budget local ne se synchronise pas.

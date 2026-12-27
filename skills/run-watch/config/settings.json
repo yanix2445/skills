@@ -5,5 +5,14 @@
   "recipient": "",
   "treg": true,
   "paid": false,
-  "ledger": "~/.local/share/run-watch/watch.sqlite3"
+  "ledger": "~/.local/share/run-watch/watch.sqlite3",
+  "mode": "provided",
+  "daily": "Le journal du jour",
+  "weekly": "L’hebdo",
+  "brand": "Veille",
+  "signature": "",
+  "footer": "",
+  "timezone": "Europe/Paris",
+  "interests": "",
+  "discovery": true
 }

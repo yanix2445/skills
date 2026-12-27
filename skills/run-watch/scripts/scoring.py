@@ -42,7 +42,21 @@ def select(stories, ratings, weekly=False):
     log = [
         "# Sélection éditoriale",
         "",
-        "Pertinence /20 · Impact /20 · Découverte /15 · Utilité /15 · Apprentissage /10 · Sources /10 · Portée future /10",
+        " · ".join(
+            f"{name} /{cap}"
+            for name, cap in zip(
+                [
+                    "Pertinence",
+                    "Impact",
+                    "Découverte",
+                    "Utilité",
+                    "Apprentissage",
+                    "Sources",
+                    "Portée future",
+                ],
+                LIMITS,
+            )
+        ),
         "",
         "| Sujet | Points | Total | Format | Motif |",
         "|---|---|---:|---|---|",

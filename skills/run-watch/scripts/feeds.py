@@ -2,7 +2,6 @@
 
 import concurrent.futures
 import json
-import re
 import subprocess
 import argparse
 import xml.etree.ElementTree as ET
@@ -10,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from settings import SOURCES, PROFILE
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -25,28 +25,14 @@ if not end.tzinfo:
     raise ValueError("Provide a timezone")
 end = end.astimezone(timezone.utc)
 start = end - timedelta(days=7 if args.weekly else 1)
-catalogue = (Path(__file__).resolve().parents[1] / "sources/catalogue.md").read_text(
-    encoding="utf-8"
-)
-section = catalogue.split("## Public feeds")[1].split("## People")[0]
-urls = {
-    u: n
-    for n, u in re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", section)
-    if not u.startswith(
-        ("https://www.youtube.com/@", "https://www.youtube.com/channel/")
-    )
-}
-
-
-for line in section.splitlines():
-    if "youtube.com/feeds/" in line:
-        links = re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", line)
-        if len(links) == 2 and links[1][1] in urls:
-            urls[links[1][1]] = links[0][0]
+feeds = {s["url"]: s for s in SOURCES if s["type"] == "feed"}
+urls = {url: s["name"] for url, s in feeds.items()}
 
 cached = {}
 if args.retry:
     previous = json.loads(args.retry.read_text())
+    if previous.get("profile", "default") != PROFILE:
+        parser.error("Wrong profile")
     start, end = (datetime.fromisoformat(previous[k]) for k in ("start", "end"))
     if end - start != timedelta(days=7 if args.weekly else 1):
         parser.error("Use the original daily or weekly mode")
@@ -56,11 +42,20 @@ if args.retry:
 def read(url):
     if url in cached:
         return cached[url]
-    result = dict(source=urls[url], url=url, entries=[], undated=0, future=0)
+    result = dict(
+        source=urls[url],
+        topic=feeds[url]["topic"],
+        url=url,
+        entries=[],
+        undated=0,
+        future=0,
+    )
     try:
         raw = subprocess.check_output(
             [
                 "curl",
+                "-q",
+                "-g",
                 "-fsSL",
                 "--compressed",
                 "--proto",
@@ -138,6 +133,7 @@ with concurrent.futures.ThreadPoolExecutor(2 if args.retry else 7) as pool:
     print(
         json.dumps(
             dict(
+                profile=PROFILE,
                 start=start.isoformat(),
                 end=end.isoformat(),
                 feeds=list(pool.map(read, urls)),

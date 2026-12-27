@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import argparse, subprocess, json, os, re
 from datetime import datetime, timezone
 from pathlib import Path
-from settings import ROOT, OUTPUT, preview_path, read
+from settings import TOPICS, SETTINGS, ROOT, OUTPUT, preview_path, read
 
 
 def command(name, *args, cwd=None, stdout=None):
@@ -74,7 +74,12 @@ def main():
                     continue
                 entries.setdefault(
                     url,
-                    dict(item, source=feed["source"], previously_published=url in seen),
+                    dict(
+                        item,
+                        topic=feed.get("topic", ""),
+                        source=feed["source"],
+                        previously_published=url in seen,
+                    ),
                 )
         (folder / "candidates.json").write_text(
             json.dumps(
@@ -88,6 +93,26 @@ def main():
     demo = args.mode == "demo"
     file = ROOT / "examples/demo.json" if demo else args.file.resolve()
     data = read(file)
+    if demo and SETTINGS["mode"] != "provided":
+        from scoring import LIMITS
+
+        data.update(
+            headline=SETTINGS["daily"],
+            preview="Aperçu des rubriques",
+            date="Démonstration",
+            stories=[],
+            ratings=[],
+            timestamps={},
+        )
+        for i, topic in enumerate(TOPICS):
+            url = f"https://example.org/{i}"
+            data["stories"].append(
+                [topic, "Exemple · " + topic, "Exemple fictif", [], "", "Démo", "", url]
+            )
+            data["timestamps"][url] = {"example": True}
+            data["ratings"].append(
+                dict(points=LIMITS, short="Exemple fictif", reason="Démo")
+            )
     if not demo and (
         data.get("demo") or any(x.get("example") for x in data["timestamps"].values())
     ):

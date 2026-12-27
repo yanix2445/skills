@@ -1,26 +1,96 @@
-"""Portable defaults with optional machine-local overrides."""
+"""Select one private profile before importing any pipeline stage."""
 
 from pathlib import Path
-import json, os
-
-ROOT = Path(__file__).resolve().parents[1]
+import json, os, re
+from zoneinfo import ZoneInfo
+from catalogue import ROOT, resolve
 
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-SETTINGS = read(ROOT / "config/settings.json")
-RULES = read(ROOT / "config/scoring.json")
-local = Path(
-    os.environ.get("RUN_WATCH_CONFIG", "~/.config/run-watch/settings.json")
-).expanduser()
-if local.is_file():
-    SETTINGS.update(read(local))
-if type(SETTINGS["paid"]) is not bool:
-    raise ValueError("paid must be a boolean")
-if type(SETTINGS["treg"]) is not bool:
-    raise ValueError("treg must be a boolean")
+HOME = Path.home() / ".config/run-watch"
+PROFILE = os.getenv("RUN_WATCH_PROFILE", "default")
+
+
+def profile_path(name):
+    if not re.fullmatch("[a-z0-9][a-z0-9-]{0,62}", name):
+        raise ValueError("Use lowercase profile names with digits and dashes")
+    if name == "default":
+        return (
+            Path(os.getenv("RUN_WATCH_CONFIG", str(HOME / "settings.json")))
+            .expanduser()
+            .resolve()
+        )
+    return HOME / "profiles" / name / "settings.json"
+
+
+def configure(values, name):
+    cfg = read(ROOT / "config/settings.json")
+    cfg.update(values)
+    if name != "default":
+        # Separate archives even with a common workspace. Share the device spending cap.
+        cfg["output"] = str(Path(cfg["output"]) / "profiles" / name)
+        cfg["preview"] = ""
+        base = profile_path("default")
+        device = read(base) if base.is_file() else {}
+        cfg["ledger"] = device.get(
+            "ledger", read(ROOT / "config/settings.json")["ledger"]
+        )
+        if cfg["paid"] and not device.get("paid", False):
+            raise ValueError("Paid access disabled on this device")
+    if not Path(cfg["output"]).expanduser().is_absolute():
+        raise ValueError("Choose an absolute workspace or ~/path")
+    for key in ("paid", "treg", "discovery"):
+        if type(cfg[key]) is not bool:
+            raise ValueError(key + " must be boolean")
+    for key in (
+        "daily",
+        "weekly",
+        "brand",
+        "signature",
+        "footer",
+        "sender",
+        "recipient",
+    ):
+        value = cfg[key]
+        if (
+            not isinstance(value, str)
+            or "\n" in value
+            or "\r" in value
+            or (key in ("daily", "weekly", "brand") and not value.strip())
+        ):
+            raise ValueError("Invalid " + key)
+    ZoneInfo(cfg["timezone"])
+    rules = read(ROOT / "config/scoring.json")
+    override = cfg.get("scoring", {})
+    if set(override) - set(rules):
+        raise ValueError("Unknown scoring rule")
+    rules.update(override)
+    limits = rules["limits"]
+    if (
+        len(limits) != 7
+        or any(type(i) != int or i < 0 for i in limits)
+        or sum(limits) != 100
+    ):
+        raise ValueError("Expected seven weights totalling 100")
+    if not 0 <= rules["brief"] < rules["short"] < rules["full"] <= 100:
+        raise ValueError("Invalid thresholds")
+    for key in ("daily", "weekly"):
+        lo, hi = rules[key]
+        if not 0 < lo <= hi:
+            raise ValueError("Invalid reading time")
+    topics, sources = resolve(cfg)
+    return cfg, rules, topics, sources
+
+
+local = profile_path(PROFILE)
+if PROFILE != "default" and not local.is_file():
+    raise ValueError("Unknown profile: " + PROFILE)
+SETTINGS, RULES, TOPICS, SOURCES = configure(
+    read(local) if local.is_file() else {}, PROFILE
+)
 TREG_ENABLED = SETTINGS["treg"] and os.getenv("RUN_WATCH_NO_TREG") != "1"
 OUTPUT = Path(SETTINGS["output"]).expanduser().resolve()
 

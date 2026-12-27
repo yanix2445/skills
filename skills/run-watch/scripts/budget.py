@@ -1,4 +1,4 @@
-"""Echo Treg ledger. Use USD decimal strings. Pending caps count as spent."""
+"""Device Treg ledger. Use USD decimal strings. Pending caps count as spent."""
 
 import argparse, json, sqlite3
 from settings import SETTINGS
