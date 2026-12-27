@@ -3,6 +3,7 @@
   "preview": "",
   "sender": "",
   "recipient": "",
+  "treg": true,
   "paid": false,
   "ledger": "~/.local/share/run-watch/watch.sqlite3"
 }

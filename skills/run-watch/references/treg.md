@@ -1,6 +1,6 @@
 # Treg collection
 
-Run from the skill directory. Use only the official Treg CLI via `sh scripts/treg.sh`. Never invoke the Treg MCP connector or delegate to its skill, including on failure. The launcher prefers installed treg and otherwise uses uvx. For live runs only, check `sh scripts/treg.sh whoami`. If unavailable or signed out, report the gap, continue with public sources and leave login to the user.
+Run from the skill directory. Use only the official Treg CLI via `sh scripts/treg.sh`. Never invoke the Treg MCP connector or delegate to its skill, including on failure. The launcher uses uvx exclusively. If the user declines, or Treg is disabled or unavailable, skip this entire phase including whoami, balance, login prompts and retries. Continue with RSS, Atom, direct web research and public captions. Record coverage gaps. For live runs only, check `sh scripts/treg.sh whoami`. If unavailable or signed out, report the gap, continue with public sources and leave login to the user.
 
 1. Check `sh scripts/treg.sh balance --json`. Convert micro-USD to USD by dividing by 1,000,000 before using the budget ledger.
 2. Discover with `sh scripts/treg.sh catalog search "reddit search posts"` and inspect with `sh scripts/treg.sh catalog get treg.reddit.search.posts`. Repeat per source.

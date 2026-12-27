@@ -2,7 +2,7 @@
 
 Use Python 3.11+ with Europe/Paris zone data. Set S to the absolute skill directory. Run python3 -B "$S/scripts/run.py" followed by one command below. Use Portly where required by host instructions, otherwise invoke directly. No external Python dependencies for collection or rendering.
 
-- doctor checks bundled assets, storage, local settings and curl availability. For live collection only, check CLI authentication as described in [Treg](treg.md).
+- doctor checks bundled assets, storage, local settings and curl availability. Only for live collection with Treg enabled and uvx available, check CLI authentication as described in [Treg](treg.md).
 - demo renders the bundled 22 items offline without a recipient.
 - collect fetches 24 hours via curl. For weekly use collect --weekly (168 hours). Read feeds.json and candidates.json in the printed directory. Retry transient errors once with the same mode and --retry /absolute/path/to/feeds.json. Preserve the cutoff. Check previous editions via history. Review previously published URLs for material changes and use fresh web searches beyond the catalogue.
 - test and daily use collect then editorial research and render. Weekly adds the previous seven days of archived shortlists. Save shortlist.md and coverage.md in the run folder, including window, source counts, dates, duplicates, excluded items, social queries, failures, spend and remaining credit where known. Keep private tokens and raw social data out of reports.

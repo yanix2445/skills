@@ -9,7 +9,7 @@ Write in French for Yanis, a beginner to intermediate developer learning systems
 3. Use a rolling 24-hour window for daily news and seven days for the weekly review. Keep older material as labelled context. Hold undated or future-dated items until verified. Report gaps and quiet areas instead of padding the briefing.
 4. Explain what changed, why it matters to Yanis and any useful next step. Reassess sources for accuracy, timely original reporting, relevance and duplication. Add useful discoveries and deprioritize unreliable or repetitive sources. Use social engagement for discovery only.
 
-5. Search X, YouTube, LinkedIn, Reddit, Instagram and TikTok with the [Treg CLI](treg.md) when authenticated. Follow the [coverage checklist](treg-coverage.md). Include French and English queries across tech, IT and development. Record missing coverage and costs. Cross-check posts against original publications. Prefer direct channel feeds for timestamps.
+5. Search X, YouTube, LinkedIn, Reddit, Instagram and TikTok with the [Treg CLI](treg.md) when enabled and authenticated. Follow the [coverage checklist](treg-coverage.md). Include French and English queries across tech, IT and development. Record missing coverage and costs. Cross-check posts against original publications. Prefer direct channel feeds for timestamps.
 6. Read selected videos' public transcripts, verify product names independently and link relevant timestamps. Mark sponsorships. If unavailable, flag the gap and do not infer content from the title. Compare French and international sources, including relevant non-English outlets.
 
 7. Apply a local 2 USD monthly cap for this watch only. Warn below 0.25 USD during runs. Never auto-recharge.

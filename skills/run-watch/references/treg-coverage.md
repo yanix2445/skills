@@ -1,6 +1,6 @@
 # Treg coverage
 
-For every collection, use the CLI launcher to check the live catalogue before use. Start with the free route when available. Follow the credit and approval rules in [treg.md](treg.md). Search public material only. No account connection, subscription, top-up or post is part of collection.
+Only when Treg is enabled and available, use the CLI launcher to check the live catalogue before use. Start with the free route when available. Follow the credit and approval rules in [treg.md](treg.md). Search public material only. No account connection, subscription, top-up or post is part of collection.
 
 | Network | Routed tool | Test query on 2026-12-26 | Returned |
 |---|---|---|---:|

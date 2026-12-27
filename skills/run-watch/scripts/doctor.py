@@ -2,7 +2,7 @@
 
 import sys, shutil, re
 from zoneinfo import ZoneInfo
-from settings import ROOT, SETTINGS, OUTPUT, preview_path, read
+from settings import TREG_ENABLED, ROOT, SETTINGS, OUTPUT, preview_path, read
 
 assert sys.version_info >= (3, 11), "Use Python 3.11+"
 ZoneInfo("Europe/Paris")
@@ -43,6 +43,8 @@ print(
     SETTINGS["paid"],
 )
 print(
-    "Treg CLI (authentication unchecked):", shutil.which("treg") or shutil.which("uvx") or "unavailable", "curl:",
+    "Treg via uvx (authentication unchecked):",
+    (shutil.which("uvx") or "unavailable") if TREG_ENABLED else "disabled",
+    "curl:",
     shutil.which("curl") or "missing for live feeds",
 )
