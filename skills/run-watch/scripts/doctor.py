@@ -14,6 +14,7 @@ for file in (
     "references/treg-coverage.md",
     "references/run.md",
     "scripts/run.py",
+    "scripts/treg.sh",
 ):
     if not (ROOT / file).is_file():
         raise FileNotFoundError(file)
@@ -42,6 +43,6 @@ print(
     SETTINGS["paid"],
 )
 print(
-    "Treg: optional, check from the agent. curl:",
+    "Treg CLI (authentication unchecked):", shutil.which("treg") or shutil.which("uvx") or "unavailable", "curl:",
     shutil.which("curl") or "missing for live feeds",
 )

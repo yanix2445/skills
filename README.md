@@ -12,7 +12,7 @@ python3 -B skills/run-watch/scripts/run.py doctor
 python3 -B skills/run-watch/scripts/run.py demo
 ```
 
-Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.11+, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. Aucun envoi automatique.
+Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.11+, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif et passe exclusivement par sa CLI, sans MCP. Le lanceur utilise `treg` ou, à défaut, `uvx`. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Aucun envoi automatique.
 
 ## Configuration privée
 
