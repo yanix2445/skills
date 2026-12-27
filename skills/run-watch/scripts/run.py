@@ -1,97 +1,43 @@
-"""Portable entry point for collection, offline demos and rendering."""
+"""Profile-local collection, offline weekly selection and edition archives."""
 
+import argparse
+import json
+import os
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from datetime import datetime, timedelta
+from contextlib import closing
 
 sys.dont_write_bytecode = True
-import argparse, subprocess, json, os, re
-from datetime import datetime, timezone
-from pathlib import Path
-from settings import TOPICS, SETTINGS, ROOT, OUTPUT, read
+from settings import TOPICS, SETTINGS, ROOT, read
+from archive import (
+    DB,
+    ZONE,
+    now,
+    stamp,
+    connect,
+    store_collection,
+    supplement,
+    archive,
+    delivery,
+    candidates,
+    history,
+)
 
 
-def command(name, *args, cwd=None, stdout=None):
-    subprocess.run(
-        [sys.executable, "-B", str(ROOT / "scripts" / name), *args],
-        check=True,
-        cwd=cwd,
-        stdout=stdout,
-    )
+def cutoff(value):
+    if value:
+        return stamp(value)
+    current = datetime.now(ZONE)
+    end = current.replace(hour=18, minute=0, second=0, microsecond=0)
+    return stamp(end if current >= end else end - timedelta(days=1))
 
 
-def history():
-    result = set()
-    for file in OUTPUT.glob("*/published.json"):
-        result.update(read(file)["urls"])
-    return result
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "mode", choices=["doctor", "demo", "collect", "render", "history", "record"]
-    )
-    parser.add_argument("file", nargs="?", type=Path)
-    parser.add_argument("--weekly", action="store_true")
-    parser.add_argument("--retry", type=Path)
-    args = parser.parse_args()
-    if args.mode == "doctor":
-        command("doctor.py")
-        return
-    if args.mode == "history":
-        print(json.dumps(sorted(history())))
-        return
-    if args.mode in ("render", "record") and not args.file:
-        parser.error("Pass issue.json or a confirmed edition directory")
-    if args.mode == "record":
-        folder = args.file.resolve()
-        if folder.parent != OUTPUT or not (folder / "edition.json").is_file():
-            parser.error("Expected a live render directory")
-        with (folder / "published.json").open("x", encoding="utf-8") as f:
-            json.dump(read(folder / "edition.json"), f)
-        return
-    folder = OUTPUT / (
-        datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + "-" + args.mode
-    )
-    folder.mkdir(parents=True, mode=0o700)
-    print("Run:", folder, flush=True)
-    if args.mode == "collect":
-        opts = ["--weekly"] if args.weekly else []
-        if args.retry:
-            opts += ["--retry", str(args.retry.resolve())]
-        file = folder / "feeds.json"
-        with file.open("x", encoding="utf-8") as f:
-            command("feeds.py", *opts, stdout=f)
-        data = read(file)
-        seen = history()
-        entries = {}
-        errors = []
-        for feed in data["feeds"]:
-            if feed.get("error"):
-                errors.append([feed["source"], feed["error"]])
-            for item in feed["entries"]:
-                url = item.get("url")
-                if not url or not url.startswith("https://"):
-                    continue
-                entries.setdefault(
-                    url,
-                    dict(
-                        item,
-                        topic=feed.get("topic", ""),
-                        source=feed["source"],
-                        previously_published=url in seen,
-                    ),
-                )
-        (folder / "candidates.json").write_text(
-            json.dumps(
-                dict(end=data["end"], errors=errors, items=list(entries.values())),
-                ensure_ascii=False,
-            ),
-            encoding="utf-8",
-        )
-        print(len(entries), "unique URLs,", len(errors), "failed feeds")
-        return
+def render_issue(args):
     demo = args.mode == "demo"
-    file = ROOT / "examples/demo.json" if demo else args.file.resolve()
+    file = ROOT / "examples/demo.json" if demo else Path(args.file).resolve()
     data = read(file)
     if demo and SETTINGS["mode"] != "provided":
         from scoring import LIMITS
@@ -116,27 +62,104 @@ def main():
     if not demo and (
         data.get("demo") or any(x.get("example") for x in data["timestamps"].values())
     ):
-        parser.error("Examples are restricted to demo mode")
+        raise ValueError("Examples are restricted to demo mode")
     from render import render
 
-    os.chdir(folder)
-    render(data, demo, image_dir=file.parent)
-    if not demo:
-        from email.parser import BytesParser
-        from email.policy import default
-        from html import unescape
+    result = render(data, demo, image_dir=file.parent)
+    if args.mode == "render":
+        with closing(connect()) as db:
+            nid, md, html = archive(db, data, result)
+        print("Edition:", nid)
+    else:
+        folder = Path(tempfile.mkdtemp(prefix="run-watch-"))
+        print("Run:", folder)
+        md, html = folder / "digest.md", folder / "digest.html"
+        md.write_text(result["markdown"], encoding="utf-8")
+        html.write_text(result["html"], encoding="utf-8")
+    print("Markdown:", md)
+    print("HTML:", html)
+    if args.eml:
+        with args.eml.open("xb") as file:
+            file.write(result["mail"])
+        print("EML:", args.eml)
 
-        html = (
-            BytesParser(policy=default)
-            .parsebytes((folder / "digest.eml").read_bytes())
-            .get_body(("html",))
-            .get_content()
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "mode",
+        choices=[
+            "init",
+            "doctor",
+            "demo",
+            "test",
+            "collect",
+            "supplement",
+            "render",
+            "history",
+            "reserve",
+            "record",
+            "failed",
+            "candidates",
+        ],
+    )
+    parser.add_argument("file", nargs="?")
+    parser.add_argument("--weekly", action="store_true")
+    parser.add_argument("--end")
+    parser.add_argument("--retry", action="store_true")
+    parser.add_argument("--eml", type=Path)
+    parser.add_argument("--provider")
+    parser.add_argument("--message-id")
+    parser.add_argument("--error")
+    args = parser.parse_args()
+    if args.mode == "doctor":
+        subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts/doctor.py")], check=True
         )
-        urls = [unescape(x) for x in re.findall(r'<a [^>]*href="([^"]+)"', html)]
-        (folder / "edition.json").write_text(
-            json.dumps(dict(end=data["window_end"], urls=urls)), encoding="utf-8"
-        )
-    print("HTML:", folder / "digest.html")
+        return
+    if (
+        args.mode not in ("init", "doctor", "demo", "collect", "history", "candidates")
+        and not args.file
+    ):
+        parser.error("Provide a JSON path or an edition ID")
+    if args.mode in ("render", "test", "demo"):
+        return render_issue(args)
+    with closing(connect()) as db:
+        if args.mode == "init":
+            print(DB)
+        elif args.mode == "history":
+            print(json.dumps(sorted(history(db))))
+        elif args.mode in ("reserve", "failed", "record"):
+            print(
+                delivery(
+                    db,
+                    int(args.file),
+                    args.mode,
+                    args.provider,
+                    args.message_id,
+                    args.error,
+                )
+                or args.mode
+            )
+        elif args.mode == "supplement":
+            supplement(db, read(Path(args.file)))
+        else:
+            end = cutoff(args.end)
+            if args.mode == "collect" and not args.weekly:
+                cached = db.execute(
+                    "SELECT status FROM collections WHERE window_end=?", (end,)
+                ).fetchone()
+                if not cached or (args.retry and cached["status"] != "completed"):
+                    started = now()
+                    output = subprocess.check_output(
+                        [sys.executable, "-B", str(ROOT / "scripts/feeds.py"), end]
+                    )
+                    store_collection(db, json.loads(output), started)
+            data = candidates(db, end, args.weekly)
+            if args.mode == "collect":
+                data["count"] = len(data.pop("items"))
+            print(json.dumps(data, ensure_ascii=False))
 
 
 if __name__ == "__main__":

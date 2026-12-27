@@ -5,43 +5,28 @@ import json
 import subprocess
 import argparse
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+from archive import window
 from email.utils import parsedate_to_datetime
-from pathlib import Path
 from zoneinfo import ZoneInfo
 from settings import SOURCES, PROFILE
+import re
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "end", nargs="?", type=datetime.fromisoformat, default=datetime.now(timezone.utc)
-)
-parser.add_argument("--weekly", action="store_true")
-parser.add_argument(
-    "--retry", type=Path, help="Reuse successful feeds from an earlier JSON run"
 )
 args = parser.parse_args()
 end = args.end
 if not end.tzinfo:
     raise ValueError("Provide a timezone")
 end = end.astimezone(timezone.utc)
-start = end - timedelta(days=7 if args.weekly else 1)
+start = datetime.fromisoformat(window(end)[0])
 feeds = {s["url"]: s for s in SOURCES if s["type"] == "feed"}
 urls = {url: s["name"] for url, s in feeds.items()}
 
-cached = {}
-if args.retry:
-    previous = json.loads(args.retry.read_text())
-    if previous.get("profile", "default") != PROFILE:
-        parser.error("Wrong profile")
-    start, end = (datetime.fromisoformat(previous[k]) for k in ("start", "end"))
-    if end - start != timedelta(days=7 if args.weekly else 1):
-        parser.error("Use the original daily or weekly mode")
-    cached = {f["url"]: f for f in previous["feeds"] if not f.get("error")}
-
 
 def read(url):
-    if url in cached:
-        return cached[url]
     result = dict(
         source=urls[url],
         topic=feeds[url]["topic"],
@@ -117,10 +102,20 @@ def read(url):
                         date=date.isoformat(),
                         date_kind="updated" if field == "updated" else "published",
                         title=item.findtext("title"),
+                        author=item.findtext("author/name") or item.findtext("creator"),
+                        language=item.get("{http://www.w3.org/XML/1998/namespace}lang")
+                        or tree.findtext(".//language"),
+                        description=re.sub(
+                            "<[^>]+>",
+                            "",
+                            item.findtext("description")
+                            or item.findtext("summary")
+                            or "",
+                        )[:600],
                         url=link,
                     )
                 )
-    except (subprocess.CalledProcessError, ET.ParseError, ValueError) as exc:
+    except (OSError, subprocess.CalledProcessError, ET.ParseError, ValueError) as exc:
         result["error"] = (
             exc.stderr.decode(errors="replace").strip()[:250]
             if isinstance(exc, subprocess.CalledProcessError) and exc.stderr
@@ -129,7 +124,7 @@ def read(url):
     return result
 
 
-with concurrent.futures.ThreadPoolExecutor(2 if args.retry else 7) as pool:
+with concurrent.futures.ThreadPoolExecutor(7) as pool:
     print(
         json.dumps(
             dict(

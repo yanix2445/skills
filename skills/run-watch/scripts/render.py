@@ -4,7 +4,7 @@ from email.policy import SMTP, default
 from pathlib import Path
 from base64 import b64encode
 from html import escape
-import json, sys, re
+import sys, re
 
 sys.dont_write_bytecode = True
 from settings import TOPICS, SETTINGS
@@ -85,7 +85,9 @@ def render(issue, demo=False, image_dir=None):
         if end.tzinfo is None:
             raise ValueError("Missing timezone on collection window")
         end = end.astimezone(timezone.utc)
-        start = end - timedelta(days=7 if issue.get("weekly") else 1)
+        start = end.astimezone(ZoneInfo(SETTINGS["timezone"])) - timedelta(
+            days=7 if issue.get("weekly") else 1
+        )
     for row in stories:
         if len(row) != 8:
             raise ValueError("Expected eight story fields")
@@ -294,20 +296,11 @@ def render(issue, demo=False, image_dir=None):
         part.get_content_maintype() == "image" for part in check.walk()
     ) != len(images):
         raise ValueError("Missing embedded thumbnail")
-    Path("digest.eml").write_bytes(mail)
-    Path("digest.md").write_text(md)
-    Path("digest.html").write_text(COLOR_DECLARATION.sub(preview_colors, h), encoding="utf-8")
-
-
-if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("issue", type=Path)
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Label illustrative content and omit the recipient",
+    return dict(
+        mail=mail,
+        markdown=md,
+        html=COLOR_DECLARATION.sub(preview_colors, h),
+        ordered=ordered,
+        seconds=duration(stories),
+        subject=subject,
     )
-    args = parser.parse_args()
-    render(json.loads(args.issue.read_text()), args.demo)

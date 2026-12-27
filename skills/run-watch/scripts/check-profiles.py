@@ -1,6 +1,6 @@
 """Offline profile, import, collection and email integration tests."""
 
-import json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, sqlite3
 from pathlib import Path
 from email.parser import BytesParser
 from email.policy import default
@@ -68,6 +68,8 @@ cfg = dict(
     weekly="Sept jours au musée",
     output=str(home / "workspace"),
     treg=False,
+    sender="agent@example.org",
+    recipient="reader@example.org",
 )
 draft.write_text(json.dumps(cfg))
 assert not profiles("setup", "art", "--draft", draft)["configured"]
@@ -99,13 +101,44 @@ issue = dict(
     timestamps={url: dict(date="2026-12-27T01:00:00Z", date_kind="published")},
     ratings=[dict(points=[15, 12, 10, 10, 9, 8, 7], reason="Essai", short="Résumé")],
 )
+assert out == home / "workspace/art"
+for day in range(21, 28):
+    end = f"2026-12-{day}T02:00:00Z"
+    watch("collect", "--end", end, profile="art")
+    extra = dict(
+        profile="art",
+        end=end,
+        items=[
+            dict(
+                url=f"https://example.org/{day}",
+                source="Revue",
+                title="Musée",
+                date=end,
+            )
+        ],
+    )
+    draft.write_text(json.dumps(extra))
+    watch("supplement", draft, profile="art")
+    watch("supplement", draft, profile="art")
+curl.write_text("#!/bin/sh\ntouch unexpected-network-request\nexit 1\n")
+watch("collect", "--end", end, profile="art")
+watch("collect", "--weekly", "--end", end, profile="art")
+assert not (home / "unexpected-network-request").exists()
+week = json.loads(watch("candidates", "--weekly", "--end", end, profile="art"))
+assert len(week["items"]) == 8 and len(week["collections"]) == 7
+assert all(c["status"] == "completed" for c in week["collections"])
 for weekly in (False, True):
     draft.write_text(json.dumps(dict(issue, weekly=weekly)))
-    folder = Path(watch("render", draft, profile="art").splitlines()[0][5:])
-    mail = BytesParser(policy=default).parsebytes((folder / "digest.eml").read_bytes())
+    eml = home / f"{weekly}.eml"
+    output = watch("render", draft, "--eml", eml, profile="art")
+    nid = output.splitlines()[0].split()[-1]
+    assert (
+        watch("render", draft, profile="art").splitlines()[0] == output.splitlines()[0]
+    )
+    mail = BytesParser(policy=default).parsebytes(eml.read_bytes())
     html = mail.get_body(("html",)).get_content()
-    archive = folder / "digest.html"
-    assert (folder / "digest.md").is_file()
+    archive = out / ("weekly/2026-W52.html" if weekly else "daily/2026-12-27.html")
+    assert archive.with_suffix(".md").is_file()
     assert cfg["weekly" if weekly else "daily"] in archive.read_text()
     archives.append(archive)
     assert mail["Subject"] == cfg["weekly" if weekly else "daily"]
@@ -117,7 +150,25 @@ for weekly in (False, True):
     )
 assert archives[0] != archives[1] and cfg["daily"] in archives[0].read_text()
 assert not (out / "digest.html").exists()
-watch("record", folder, profile="art")
+assert url not in watch("history", profile="art")
+watch("reserve", nid, "--provider", "test", profile="art")
+watch("reserve", nid, "--provider", "test", profile="art", fail=True)
+watch("failed", nid, "--error", "test", profile="art")
+watch("reserve", nid, "--provider", "test", profile="art")
+watch("record", nid, "--message-id", "simulated", profile="art")
+watch("reserve", nid, "--provider", "test", profile="art", fail=True)
+with sqlite3.connect(out / ".data/watch.sqlite3") as db:
+    assert not db.execute("PRAGMA foreign_key_check").fetchall()
+    assert db.execute("SELECT count(*) FROM newsletters").fetchone() == (2,)
+    assert db.execute(
+        "SELECT count(distinct article_id) FROM newsletter_articles"
+    ).fetchone() == (1,)
+    assert db.execute("SELECT attempts,status FROM deliveries").fetchone() == (
+        2,
+        "sent",
+    )
+    assert db.execute("SELECT count(*) FROM collections").fetchone() == (7,)
+assert len([p for p in out.rglob("*") if p.is_file()]) == 5
 assert url in watch("history", profile="art") and url not in watch(
     "history", profile="mixed"
 )
@@ -125,4 +176,21 @@ issue["stories"][0][0] = "Cybersécurité"
 draft.write_text(json.dumps(issue))
 watch("render", draft, profile="art", fail=True)
 watch("doctor", profile="missing", fail=True)
-print("Profile, imports, feed filtering, branding and history tests passed")
+# Previous filesystem-based publication records stay readable without moving them.
+legacy = out / "old-render"
+legacy.mkdir()
+(legacy / "published.json").write_text(
+    json.dumps({"urls": ["https://example.org/legacy"]})
+)
+assert "https://example.org/legacy" in watch("history", profile="art")
+for end, expected in [
+    ("2026-03-29T18:00:00+02:00", "2026-03-28T17:00:00+00:00"),
+    ("2026-10-25T18:00:00+01:00", "2026-10-24T16:00:00+00:00"),
+]:
+    assert (
+        json.loads(watch("candidates", "--end", end, profile="art"))["start"]
+        == expected
+    )
+print(
+    "Profiles, imports, archives, offline weekly reuse, delivery guards and clock changes passed"
+)

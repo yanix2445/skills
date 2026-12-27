@@ -26,6 +26,7 @@ for file in (
     "references/treg-coverage.md",
     "references/run.md",
     "scripts/run.py",
+    "scripts/archive.py",
     "scripts/treg.sh",
 ):
     if not (ROOT / file).is_file():

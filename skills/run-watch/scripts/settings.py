@@ -31,7 +31,9 @@ def configure(values, name):
     cfg.update(values)
     if name != "default":
         # Separate archives even with a common workspace. Share the device spending cap.
-        cfg["output"] = str(Path(cfg["output"]) / "profiles" / name)
+        root = Path(cfg["output"]).expanduser()
+        legacy = root / "profiles" / name
+        cfg["output"] = str(legacy if legacy.exists() else root / name)
         base = profile_path("default")
         device = read(base) if base.is_file() else {}
         cfg["ledger"] = device.get(

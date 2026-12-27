@@ -1,7 +1,5 @@
 """Rank editorial assessments, then fit the most useful format into the issue."""
 
-from pathlib import Path
-
 from settings import RULES
 
 LIMITS = RULES["limits"]
@@ -39,36 +37,12 @@ def select(stories, ratings, weekly=False):
     target, budget = RULES["weekly" if weekly else "daily"]
     elapsed = 0
     selected, topics, seen = [], set(), set()
-    log = [
-        "# Sélection éditoriale",
-        "",
-        " · ".join(
-            f"{name} /{cap}"
-            for name, cap in zip(
-                [
-                    "Pertinence",
-                    "Impact",
-                    "Découverte",
-                    "Utilité",
-                    "Apprentissage",
-                    "Sources",
-                    "Portée future",
-                ],
-                LIMITS,
-            )
-        ),
-        "",
-        "| Sujet | Points | Total | Format | Motif |",
-        "|---|---|---:|---|---|",
-    ]
     for urgent, score, row, rating in sorted(ranked, key=lambda x: x[:2], reverse=True):
         theme, title, desc, bullets, image, source, label, url = row
-        tier = "hors sélection"
         if url in seen:
-            tier = "doublon"
-        elif urgent or score >= RULES["brief"]:
+            continue
+        if urgent or score >= RULES["brief"]:
             seen.add(url)
-            tier = "réserve"
             options = []
             if (urgent or score >= RULES["full"]) and bullets and image:
                 options.append(("détaillé", desc, bullets, label))
@@ -86,18 +60,8 @@ def select(stories, ratings, weekly=False):
                 cost = reading_seconds(candidate, theme not in topics)
                 if elapsed + cost > budget and not (urgent and mode == "court"):
                     continue
-                tier = mode
                 elapsed += cost
                 topics.add(theme)
                 selected.append(candidate)
                 break
-        note = rating["reason"].replace("|", "/")
-        log.append(
-            f"| [{title}]({url}) | {' + '.join(map(str, rating['points']))} | {score} | {tier} | {note} |"
-        )
-    log[2:2] = [
-        f"Lecture estimée · {elapsed // 60} min {elapsed % 60:02d} s · {len(selected)} sujets",
-        "",
-    ]
-    Path("scores.md").write_text("\n".join(log) + "\n")
     return selected

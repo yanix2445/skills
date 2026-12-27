@@ -6,8 +6,6 @@ sys.dont_write_bytecode = True
 from email.parser import BytesParser
 from email.policy import default
 from hashlib import sha256
-from pathlib import Path
-from unittest.mock import patch
 from render import render, template
 
 assert (
@@ -40,13 +38,7 @@ issue = dict(
 
 
 def generate(data, demo=False):
-    with (
-        patch.object(Path, "write_text"),
-        patch.object(Path, "mkdir"),
-        patch.object(Path, "write_bytes") as save,
-    ):
-        render(data, demo)
-        return BytesParser(policy=default).parsebytes(save.call_args.args[0])
+    return BytesParser(policy=default).parsebytes(render(data, demo)["mail"])
 
 
 for weekly, subject in [(False, "Le journal du jour"), (True, "L’hebdo")]:

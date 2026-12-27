@@ -4,7 +4,7 @@ Write in French for the active audience. Use the resolved topics without quotas.
 
 1. Review the resolved sources. When discovery is enabled, run fresh French and international searches around the active sections. Respect exclusions and interests.
 2. Compare with the last successful collection. Check the original event, publication time and any revision separately. Group duplicate coverage. Report only the material change in an older story. Separate previews from stable releases and check availability on the actual platform the reader uses.
-3. Use a rolling 24-hour window for daily news and seven days for the weekly review. Keep older material as labelled context. Hold undated or future-dated items until verified. Report gaps and quiet areas instead of padding the briefing.
+3. Use consecutive daily cutoffs for daily news and seven stored daily windows for the weekly review. Weekly skips all network research below. Keep older material as labelled context. Hold undated or future-dated items until verified. Report gaps and quiet areas instead of padding the briefing.
 4. Explain what changed, why it matters to the reader and any useful next step. Reassess sources for accuracy, timely original reporting, relevance and duplication. Add useful discoveries and deprioritize unreliable or repetitive sources. Use social engagement for discovery only.
 
 5. Search X, YouTube, LinkedIn, Reddit, Instagram and TikTok with the [Treg CLI](treg.md) when enabled and authenticated. Follow the [coverage checklist](treg-coverage.md). Include French and English queries within the active sections. Record missing coverage and costs. Cross-check posts against original publications. Prefer direct channel feeds for timestamps.

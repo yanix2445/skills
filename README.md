@@ -46,3 +46,12 @@ Le contrôle utilise un dossier utilisateur temporaire. Il vérifie les liens po
 ## Ajouter un skill
 
 Créer `skills/nom-du-skill/SKILL.md` et y joindre les ressources nécessaires dans le même dossier. Utiliser des chemins relatifs et conserver les secrets hors de Git. Tester avec `sh check.sh`, puis créer un tag propre au skill lors de la publication d’une version. Conserver les tags existants.
+
+
+## Archives locales
+
+Chaque profil conserve deux fichiers par édition, par exemple `daily/2026-12-27.md` et `daily/2026-12-27.html`. Les éditions hebdomadaires utilisent la semaine ISO, par exemple `weekly/2026-W52.html`. Le HTML embarque les images.
+
+La base privée `.data/watch.sqlite3` conserve les collectes, les articles, le JSON éditorial, les liens entre articles et éditions, ainsi que les confirmations de livraison. Sauvegarder le dossier complet. Le budget Treg reste commun aux profils.
+
+Le dimanche, la synthèse réutilise les sept dernières journées en base. Les journées absentes sont signalées. La coupure par défaut est 18 h dans le fuseau du profil. Aucune tâche ni livraison automatique n’est activée par ces commandes. Voir le [guide des commandes](skills/run-watch/references/run.md).
