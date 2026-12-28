@@ -1,4 +1,8 @@
-"""Offline diagnostic, no connector or credential access."""
+"""Local checks by default. Only explicit live diagnostics may probe Treg."""
+
+import argparse
+import subprocess
+from mailcheck import status
 
 import sys, shutil
 from zoneinfo import ZoneInfo
@@ -18,6 +22,8 @@ assert sys.version_info >= (3, 11), "Use Python 3.11+"
 ZoneInfo(SETTINGS["timezone"])
 for file in (
     "assets/newsletter.html",
+    "references/delivery.md",
+    "scripts/mailcheck.py",
     "references/scoring.md",
     "references/profiles.md",
     "scripts/profiles.py",
@@ -55,3 +61,18 @@ print(
     "curl:",
     shutil.which("curl") or "missing for live feeds",
 )
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--live", action="store_true")
+parser.add_argument("--mcp", choices=["connected", "unavailable"])
+parser.add_argument("--provider")
+parser.add_argument("--verified-sender")
+parser.add_argument("--mail-problem", choices=["disconnected", "unavailable", "no-html"])
+args = parser.parse_args()
+print("Delivery:", SETTINGS["delivery"], SETTINGS["provider"])
+print("Mail connection:", status(SETTINGS, args.provider, args.verified_sender, args.mail_problem))
+if args.live:
+    command = [sys.executable, "-B", str(ROOT / "scripts/treg-route.py")]
+    if args.mcp:
+        command.extend(["--mcp", args.mcp])
+    print("Treg route:", subprocess.check_output(command, text=True).strip())

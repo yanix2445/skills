@@ -1,5 +1,7 @@
 {
   "output": "~/Documents/Veilles",
+  "delivery": "archive",
+  "provider": "",
   "sender": "",
   "recipient": "",
   "treg": true,

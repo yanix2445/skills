@@ -1,6 +1,6 @@
 # Treg collection
 
-Only for daily research, collection and live tests. Keep the same profile and environment throughout. If declined, set RUN_WATCH_NO_TREG=1 and skip both transports. Never probe for weekly, demo, setup or doctor.
+Read-only routing is also available for explicit skill doctor. Search only for daily research, collection and live tests. Keep the same profile and environment throughout. If declined, set RUN_WATCH_NO_TREG=1 and skip both transports. Never probe for weekly, demo, setup or offline doctor.
 
 1. Run `python3 -B scripts/treg-route.py` from the skill folder. It checks [the CLI launcher](../scripts/treg.sh) via uvx without prompting. Respect disabled. For cli, use the commands below. If the CLI is absent, unavailable or unauthenticated (check-mcp), or loses authentication before a request, continue to step 2.
 2. Discover Treg MCP in the host agent. Check authentication with its read-only balance tool. A successful account response, even zero credit, means connected. An unavailable tool or failed authentication means unavailable. Pass the observed result to `python3 -B scripts/treg-route.py --mcp connected` or `python3 -B scripts/treg-route.py --mcp unavailable`. Only on a scheduled run add --scheduled. Python cannot inspect the host MCP itself.

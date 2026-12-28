@@ -12,7 +12,7 @@ python3 -B skills/run-watch/scripts/run.py doctor
 python3 -B skills/run-watch/scripts/run.py demo
 ```
 
-Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.11+, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. La veille utilise en priorité sa CLI via `uvx`, puis le connecteur MCP si la CLI est indisponible ou déconnectée. Si les deux accès échouent, elle continue sur les sources publiques. Seul le message final de la tâche planifiée propose alors de connecter Treg. Un refus désactive les deux accès et ce rappel. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Aucun envoi automatique.
+Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.11+, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. La veille utilise en priorité sa CLI via `uvx`, puis le connecteur MCP si la CLI est indisponible ou déconnectée. Si les deux accès échouent, elle continue sur les sources publiques. Seul le message final de la tâche planifiée propose alors de connecter Treg. Un refus désactive les deux accès et ce rappel. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Par défaut, les éditions restent locales.
 
 ## Première utilisation
 
@@ -21,10 +21,10 @@ Lancer `$run-watch setup` dans Codex ou `/run-watch setup` dans Claude Code. L�
 - `$run-watch setup art` crée une veille distincte.
 - `$run-watch sources art` et `$run-watch topics art` modifient ses sources et ses rubriques.
 - `$run-watch settings art` règle le dossier, les noms et la présentation.
-- `$run-watch doctor art` vérifie la configuration.
+- `$run-watch doctor art` vérifie la configuration et les connexions activées avec l’agent. La commande Python doctor seule reste hors ligne.
 - `$run-watch test art` analyse les dernières 24 heures dans un dossier temporaire, sans envoi ni appel payant.
 - `$run-watch demo art` produit un aperçu fictif hors ligne.
-- `$run-watch daily art` et `$run-watch weekly art` préparent une édition sans envoi.
+- `$run-watch daily art` et `$run-watch weekly art` archivent une édition. La distribution dépend des autorisations du profil.
 
 Pour une tâche planifiée, indiquer le profil dans chaque consigne. Le skill ne crée aucune programmation. Voir le [guide des profils](skills/run-watch/references/profiles.md) pour les formats et réglages.
 
@@ -43,6 +43,12 @@ sh check.sh
 ```
 
 Le contrôle utilise un dossier utilisateur temporaire. Il vérifie les liens pour les deux agents, le diagnostic de run-watch, le budget simulé et le rendu de la newsletter. Il génère une démo hors ligne sans envoyer de courriel. GitHub Actions répète ces contrôles sur les demandes de fusion et les changements de `main`.
+
+## Réception par e-mail
+
+Au premier démarrage, choisis les archives seules ou les archives avec e-mail. Pour un profil existant, utilise `$run-watch settings`. Choisis le compte et le destinataire, puis autorise chaque envoi ou les deux éditions récurrentes. Le mail de démonstration nécessite un accord distinct.
+
+L’agent vérifie le compte et la prise en charge du HTML avant chaque envoi. Gmail, Outlook, SMTP et Resend nécessitent une intégration compatible dans l’environnement de la tâche. Si la connexion expire, les archives restent disponibles et la tâche indique comment se reconnecter. [Guide de distribution](skills/run-watch/references/delivery.md).
 
 ## Ajouter un skill
 

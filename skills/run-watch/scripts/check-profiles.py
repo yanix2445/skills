@@ -161,12 +161,29 @@ for weekly in (False, True):
 assert archives[0] != archives[1] and cfg["daily"] in archives[0].read_text()
 assert not (out / "digest.html").exists()
 assert url not in watch("history", profile="art")
-watch("reserve", nid, "--provider", "test", profile="art")
-watch("reserve", nid, "--provider", "test", profile="art", fail=True)
+verified = ["--provider", "gmail", "--verified-sender", cfg["sender"]]
+assert "archive-only" in watch("doctor", profile="art")
+watch("reserve", nid, *verified, "--approved-once", profile="art", fail=True)
+save("art", **cfg, delivery="manual", provider="gmail")
+assert "Mail connection: unchecked" in watch("doctor", profile="art")
+assert "verified" in watch("doctor", *verified, profile="art")
+for problem in ("disconnected", "unavailable", "no-html"):
+    assert problem in watch("doctor", "--mail-problem", problem, profile="art")
+    watch("reserve", nid, *verified, "--approved-once", "--mail-problem", problem, profile="art", fail=True)
+watch("reserve", nid, *verified, profile="art", fail=True)
+watch("reserve", nid, *verified, "--approved-once", profile="art")
+watch("failed", nid, "--error", "manual simulation", profile="art")
+save("art", **cfg, delivery="automatic", provider="gmail")
+watch("reserve", nid, "--provider", "gmail", profile="art", fail=True)
+watch("reserve", nid, "--provider", "gmail", "--verified-sender", "wrong@example.org", profile="art", fail=True)
+watch("reserve", nid, "--provider", "outlook", "--verified-sender", cfg["sender"], profile="art", fail=True)
+assert all(path.is_file() for path in archives)
+watch("reserve", nid, *verified, profile="art")
+watch("reserve", nid, *verified, profile="art", fail=True)
 watch("failed", nid, "--error", "test", profile="art")
-watch("reserve", nid, "--provider", "test", profile="art")
+watch("reserve", nid, *verified, profile="art")
 watch("record", nid, "--message-id", "simulated", profile="art")
-watch("reserve", nid, "--provider", "test", profile="art", fail=True)
+watch("reserve", nid, *verified, profile="art", fail=True)
 with sqlite3.connect(out / ".data/watch.sqlite3") as db:
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
     assert db.execute("SELECT count(*) FROM newsletters").fetchone() == (2,)
@@ -174,7 +191,7 @@ with sqlite3.connect(out / ".data/watch.sqlite3") as db:
         "SELECT count(distinct article_id) FROM newsletter_articles"
     ).fetchone() == (1,)
     assert db.execute("SELECT attempts,status FROM deliveries").fetchone() == (
-        2,
+        3,
         "sent",
     )
     assert db.execute("SELECT count(*) FROM collections").fetchone() == (7,)
@@ -211,3 +228,11 @@ legacy_root = home / ".local/share/run-watch"
 assert "Output: " + str(legacy_root.resolve()) in watch("doctor")
 assert str(out.resolve()) in watch("doctor", profile="art")
 print("New, legacy and custom workspaces passed")
+
+
+draft.write_text(json.dumps({"recipient": "new@example.org"}))
+updated = profiles("settings", "art", "--draft", draft, "--save")
+assert updated["settings"]["delivery"] == "manual"
+draft.write_text(json.dumps({"recipient": "one@example.org, two@example.org"}))
+profiles("settings", "art", "--draft", draft, fail=True)
+print("Delivery modes and identity checks passed")

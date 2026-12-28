@@ -3,6 +3,7 @@
 from pathlib import Path
 import json, os, re
 from zoneinfo import ZoneInfo
+from mailcheck import validate
 from catalogue import ROOT, resolve
 
 
@@ -73,6 +74,7 @@ def configure(values, name):
             or (key in ("daily", "weekly", "brand") and not value.strip())
         ):
             raise ValueError("Invalid " + key)
+    validate(cfg)
     ZoneInfo(cfg["timezone"])
     rules = read(ROOT / "config/scoring.json")
     override = cfg.get("scoring", {})
@@ -112,6 +114,8 @@ if sandbox:
     OUTPUT = scratch.resolve() / "test-profiles" / PROFILE
     SETTINGS.update(
         paid=False,
+        provider="",
+        delivery="archive",
         sender="",
         recipient="",
         ledger=str(OUTPUT / ".data/test-budget.sqlite3"),

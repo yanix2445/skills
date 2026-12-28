@@ -114,13 +114,31 @@ def main():
     parser.add_argument("--provider")
     parser.add_argument("--message-id")
     parser.add_argument("--error")
+    parser.add_argument("--verified-sender")
+    parser.add_argument("--approved-once", action="store_true")
+    parser.add_argument("--mail-problem", choices=["disconnected", "unavailable", "no-html"])
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--mcp", choices=["connected", "unavailable"])
     args = parser.parse_args()
+    if args.mode == "reserve":
+        from mailcheck import status
+
+        if status(SETTINGS, args.provider, args.verified_sender, args.mail_problem) != "verified":
+            parser.error("Verify the configured sending account and HTML capability first")
+        if SETTINGS["delivery"] != "automatic" and not args.approved_once:
+            parser.error("One-time approval required")
+    if args.mode != "doctor" and (args.live or args.mcp):
+        parser.error("Live diagnostics are only available with doctor")
     if os.getenv("RUN_WATCH_TEST_DIR") and args.mode in ("reserve", "failed", "record"):
         parser.error("Delivery operations are disabled during tests")
     if args.mode == "doctor":
-        subprocess.run(
-            [sys.executable, "-B", str(ROOT / "scripts/doctor.py")], check=True
-        )
+        command = [sys.executable, "-B", str(ROOT / "scripts/doctor.py")]
+        if args.live:
+            command.append("--live")
+        for key in ("mcp", "provider", "verified_sender", "mail_problem"):
+            if value := getattr(args, key):
+                command.extend(["--" + key.replace("_", "-"), value])
+        subprocess.run(command, check=True)
         return
     if (
         args.mode not in ("init", "doctor", "demo", "collect", "history", "candidates")

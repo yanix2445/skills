@@ -69,6 +69,11 @@ def main():
                 "discovery",
             ):
                 values.pop(key, None)
+        if values.get("delivery") == "automatic" and any(
+            key in patch and patch[key] != values.get(key)
+            for key in ("sender", "recipient", "provider", "daily", "weekly")
+        ):
+            values["delivery"] = "manual"
         values.update(patch)
     cfg, rules, topics, sources = configure(values, args.name)
     if args.save:
@@ -100,6 +105,10 @@ def main():
             "timezone",
             "treg",
             "paid",
+            "delivery",
+            "provider",
+            "sender",
+            "recipient",
             "interests",
             "discovery",
         )

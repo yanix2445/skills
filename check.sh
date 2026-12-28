@@ -33,11 +33,15 @@ test "$(python3 -B "$route" --mcp unavailable)" = public
 python3 -B "$route" --mcp unavailable --scheduled | grep -q 'treg login.*MCP'
 printf '%s\n' '#!/bin/sh' 'exit 1' > "$HOME/bin/uvx"
 test "$(python3 -B "$route")" = check-mcp
+python3 -B "$scripts/run.py" doctor --live | grep 'Treg route: check-mcp'
+python3 -B "$scripts/run.py" doctor --live --mcp connected | grep 'Treg route: mcp'
+python3 -B "$scripts/run.py" doctor --live --mcp unavailable | grep 'Treg route: public'
 echo '{"treg":false}'  > "$HOME/settings.json"
 export RUN_WATCH_CONFIG="$HOME/settings.json"
 test "$(python3 -B "$route" --mcp unavailable --scheduled)" = disabled
 if sh "$scripts/treg.sh" balance; then exit 1; fi
 python3 -B "$scripts/run.py" doctor | grep 'disabled'
+python3 -B "$scripts/run.py" doctor --live | grep 'Treg route: disabled'
 echo 'Treg launcher and opt-out checks passed'
 unset RUN_WATCH_CONFIG
 isolated="$HOME/no-uvx"
