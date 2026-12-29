@@ -16,22 +16,22 @@ python3 -B "$scripts/check-profiles.py"
 python3 -B "$scripts/run.py" demo
 # Exercise both modes without network access or real credentials.
 mkdir -p "$HOME/bin"
-printf '%s\n' '#!/bin/sh' 'echo "uvx $*"' > "$HOME/bin/uvx"
-printf '%s\n' '#!/bin/sh' 'exit 99' > "$HOME/bin/treg"
-chmod +x "$HOME/bin/uvx" "$HOME/bin/treg"
+printf '%s\n' '#!/bin/sh' 'test "$TREG_NO_AUTO_UPDATE" = 1 || exit 99' 'if [ "$1" = --version ]; then echo "treg ${FAKE_VERSION:-1.4.0}"; else echo "treg $*"; fi' > "$HOME/bin/treg"
+chmod +x "$HOME/bin/treg"
 export PATH="$HOME/bin:$PATH"
 unset RUN_WATCH_NO_TREG
-test "$(sh "$scripts/treg.sh" whoami)" = "uvx --python 3.13 --from tools-registry==0.33.0 treg whoami"
+test "$(sh "$scripts/treg.sh" whoami)" = "treg whoami"
 if RUN_WATCH_TEST_DIR="$HOME" sh "$scripts/treg.sh" call paid; then exit 1; fi
 RUN_WATCH_TEST_DIR="$HOME" sh "$scripts/treg.sh" call test:free | grep 'call test:free'
 if RUN_WATCH_NO_TREG=1 sh "$scripts/treg.sh" whoami; then exit 1; fi
 route="$scripts/treg-route.py"
 test "$(python3 -B "$route")" = cli
+test "$(FAKE_VERSION=0.33.0 python3 -B "$route")" = check-mcp
 test "$(RUN_WATCH_NO_TREG=1 python3 -B "$route" --scheduled)" = disabled
 test "$(python3 -B "$route" --mcp connected --scheduled)" = mcp
 test "$(python3 -B "$route" --mcp unavailable)" = public
 python3 -B "$route" --mcp unavailable --scheduled | grep -q 'treg login.*MCP'
-printf '%s\n' '#!/bin/sh' 'exit 1' > "$HOME/bin/uvx"
+printf '%s\n' '#!/bin/sh' 'exit 1' > "$HOME/bin/treg"
 test "$(python3 -B "$route")" = check-mcp
 python3 -B "$scripts/run.py" doctor --live | grep 'Treg route: check-mcp'
 python3 -B "$scripts/run.py" doctor --live --mcp connected | grep 'Treg route: mcp'
@@ -44,15 +44,15 @@ python3 -B "$scripts/run.py" doctor | grep 'disabled'
 python3 -B "$scripts/run.py" doctor --live | grep 'Treg route: disabled'
 echo 'Treg launcher and opt-out checks passed'
 unset RUN_WATCH_CONFIG
-isolated="$HOME/no-uvx"
+isolated="$HOME/no-treg"
 mkdir "$isolated"
-for tool in python3 dirname sh treg; do
+for tool in python3 dirname sh; do
   ln -s "$(command -v "$tool")" "$isolated/$tool"
 done
 status=0
 PATH="$isolated" sh "$scripts/treg.sh" whoami || status=$?
 test "$status" = 127
 test "$(PATH="$isolated" python3 -B "$route")" = check-mcp
-PATH="$isolated" python3 -B "$scripts/run.py" doctor | grep 'uvx .*unavailable'
+PATH="$isolated" python3 -B "$scripts/run.py" doctor | grep 'Treg CLI .*unavailable'
 PATH="$isolated" python3 -B "$scripts/run.py" demo
-echo 'Offline preview without uvx passed'
+echo 'Offline preview without treg passed'

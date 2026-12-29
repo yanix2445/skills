@@ -56,8 +56,8 @@ print(
     SETTINGS["paid"],
 )
 print(
-    "Treg via uvx (authentication unchecked):",
-    (shutil.which("uvx") or "unavailable") if TREG_ENABLED else "disabled",
+    "Treg CLI (authentication unchecked):",
+    (shutil.which("treg") or "unavailable") if TREG_ENABLED else "disabled",
     "curl:",
     shutil.which("curl") or "missing for live feeds",
 )

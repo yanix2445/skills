@@ -19,8 +19,8 @@ elif args.mcp == "unavailable":
     if args.scheduled:
         print(
             "Pour élargir la veille, tu peux connecter Treg. En priorité, lance "
-            "« uvx --python 3.13 --from tools-registry==0.33.0 treg login » dans le terminal "
-            "(uvx est fourni avec uv), puis valide dans ton navigateur. Sinon, connecte "
+            "« treg login » dans le terminal "
+            "après installation de la CLI compatible, puis valide dans ton navigateur. Sinon, connecte "
             "le connecteur MCP Treg dans ton agent et rends-le accessible à la tâche. "
             "Tu peux aussi continuer sans Treg."
         )

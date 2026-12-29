@@ -7,8 +7,14 @@ if [ -n "${RUN_WATCH_TEST_DIR:-}" ]; then
     *) echo 'Test mode allows only diagnostics, discovery and explicit free routes.' >&2; exit 2 ;;
   esac
 fi
-if ! command -v uvx >/dev/null 2>&1; then
-  echo 'uvx unavailable. Check Treg MCP in the host agent.' >&2
+export TREG_NO_AUTO_UPDATE=1
+required=1.4.0
+if ! command -v treg >/dev/null 2>&1; then
+  echo 'Treg CLI unavailable. Check Treg MCP in the host agent.' >&2
   exit 127
 fi
-exec uvx --python 3.13 --from tools-registry==0.33.0 treg "$@"
+if [ "$(treg --version)" != "treg $required" ]; then
+  echo "Expected Treg $required. Check Treg MCP in the host agent." >&2
+  exit 126
+fi
+exec treg "$@"
