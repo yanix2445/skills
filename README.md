@@ -4,19 +4,27 @@ Un dossier autonome par skill dans `skills/`. Les versions Git portent le nom du
 
 ## Installation de run-watch
 
-**En installant run-watch sur macOS ou Linux, vous acceptez la préparation automatique de uv et de Python 3.13 géré par uv, sans confirmation supplémentaire.** Le lanceur réutilise les prérequis présents. Si vous copiez le dossier sans utiliser le script d’installation, cette préparation a lieu à la première utilisation.
+**En installant run-watch sur macOS, Linux ou Windows, vous acceptez la préparation automatique de uv 0.14.0 et de Python 3.15.3 géré par uv, sans confirmation supplémentaire.** Le lanceur réutilise les prérequis présents. Si vous copiez le dossier sans utiliser le script d’installation, cette préparation a lieu à la première utilisation.
 
-Les téléchargements nécessaires requièrent Internet, un dossier personnel accessible en écriture, un shell POSIX, curl et sha256sum ou shasum. Aucun droit administrateur requis. Le Python système et le profil du terminal restent inchangés. [Détails et dépannage](skills/run-watch/references/runtime.md).
+Les composants manquants nécessitent Internet et un dossier personnel accessible en écriture. Les lanceurs vérifient les versions exactes. Aucune commande Homebrew, apt ou winget. [Détails et dépannage](skills/run-watch/references/runtime.md).
 
-Depuis le dossier cloné, relier la même source aux deux applications si les destinations sont libres.
+**macOS et Linux** — Depuis le dépôt cloné, avec sh, curl, mktemp et sha256sum ou shasum. La compatibilité dépend des binaires uv et Python disponibles pour le processeur et la bibliothèque système. Toutes les distributions ne sont pas garanties.
 
 ```sh
 sh link-skills.sh run-watch
 sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py doctor
-sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py demo
 ```
 
-Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.13, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. La veille utilise en priorité sa CLI native 1.4.0, puis le connecteur MCP si la CLI est indisponible ou déconnectée. Si les deux accès échouent, elle continue sur les sources publiques. Seul le message final de la tâche planifiée propose alors de connecter Treg. Un refus désactive les deux accès et ce rappel. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Par défaut, les éditions restent locales.
+**Windows natif** — Depuis PowerShell, avec scripts autorisés, jonctions NTFS et curl.exe pour les flux.
+
+```powershell
+.\link-skills.ps1
+.\skills\run-watch\scripts\python.ps1 .\skills\run-watch\scripts\run.py doctor
+```
+
+**Treg facultatif** — Pour utiliser la CLI, placer le [binaire officiel 1.4.0](https://github.com/superdesigndev/treg/releases/tag/v1.4.0) correspondant au système et au processeur dans le PATH. Utiliser `treg login` puis `treg whoami`. La connexion reste manuelle.
+
+Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.15.3, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. La veille utilise en priorité sa CLI native 1.4.0, puis le connecteur MCP si la CLI est indisponible ou déconnectée. Si les deux accès échouent, elle continue sur les sources publiques. Seul le message final de la tâche planifiée propose alors de connecter Treg. Un refus désactive les deux accès et ce rappel. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Par défaut, les éditions restent locales.
 
 ## Première utilisation
 

@@ -2,10 +2,16 @@
 # Bootstrap without Python, then run one skill script with the managed interpreter.
 set -eu
 : "${HOME:?run-watch requires a user home directory}"
-local_bin="$HOME/.local/share/run-watch/runtime/bin"
-if [ -x "$local_bin/uv" ]; then
+local_bin="$HOME/.local/share/run-watch/runtime/uv-0.14.0/bin"
+compatible() {
+  case "$("$1" --version 2>/dev/null)" in
+    "uv 0.14.0"|"uv 0.14.0 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+if [ -x "$local_bin/uv" ] && compatible "$local_bin/uv"; then
   uv="$local_bin/uv"
-elif command -v uv >/dev/null 2>&1; then
+elif command -v uv >/dev/null 2>&1 && compatible uv; then
   uv=$(command -v uv)
 else
   echo 'run-watch: installing uv 0.14.0 for this user' >&2
@@ -25,17 +31,13 @@ else
   UV_UNMANAGED_INSTALL="$local_bin" sh "$installer" >&2
   uv="$local_bin/uv"
 fi
+compatible "$uv" || { echo "Expected uv 0.14.0" >&2; exit 1; }
 find_python() {
-  "$uv" --no-config python find --managed-python --no-python-downloads 3.13
+  "$uv" --no-config python find --managed-python --no-python-downloads 3.15.3
 }
 if ! interpreter=$(find_python 2>/dev/null); then
-  echo 'run-watch: installing uv-managed Python 3.13' >&2
-  "$uv" --no-config python install --no-bin 3.13 >&2
+  echo 'run-watch: installing uv-managed Python 3.15.3' >&2
+  "$uv" --no-config python install --no-bin 3.15.3 >&2
   interpreter=$(find_python)
 fi
-if [ "$#" -eq 0 ]; then
-  exec "$interpreter" -I -B -c 'import sqlite3, sys, zoneinfo
-zoneinfo.ZoneInfo("Europe/Paris")
-print(sys.executable)'
-fi
-exec "$interpreter" -B "$@"
+exec "$interpreter" -B "$(dirname "$0")/runtime.py" "$uv" "$@"

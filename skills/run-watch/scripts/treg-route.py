@@ -1,11 +1,12 @@
 """Resolve the preferred transport. Only the host agent can probe its MCP connector."""
 
 import argparse
+import sys
 import subprocess
 from pathlib import Path
 from settings import TREG_ENABLED
 
-launcher = Path(__file__).with_name("treg.sh")
+launcher = Path(__file__).with_name("treg-cli.py")
 parser = argparse.ArgumentParser()
 parser.add_argument("--mcp", choices=["connected", "unavailable"])
 parser.add_argument("--scheduled", action="store_true")
@@ -27,7 +28,7 @@ elif args.mcp == "unavailable":
 else:
     try:
         probe = subprocess.run(
-            ["sh", str(launcher), "whoami"],
+            [sys.executable, "-B", str(launcher), "whoami"],
             timeout=25,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,

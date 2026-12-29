@@ -9,10 +9,11 @@ mkdir -p "$HOME/bin"
 cat > "$HOME/bin/uv" <<'STUB'
 #!/bin/sh
 case "$*" in
-  "--no-config python find --managed-python --no-python-downloads 3.13")
+  --version) echo "uv 0.14.0" ;;
+  "--no-config python find --managed-python --no-python-downloads 3.15.3")
     test -f "$HOME/managed" || exit 1
     command -v python3 ;;
-  "--no-config python install --no-bin 3.13")
+  "--no-config python install --no-bin 3.15.3")
     test ! -f "$HOME/managed" || exit 99
     touch "$HOME/managed" ;;
   *) exit 98 ;;

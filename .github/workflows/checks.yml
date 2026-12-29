@@ -16,6 +16,33 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.15.3'
       - name: Check installation and run-watch offline
         run: sh check.sh
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install twice and test the native launcher
+        if: runner.os != 'Windows'
+        run: |
+          sh link-skills.sh run-watch
+          sh link-skills.sh run-watch
+          sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py doctor
+          sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py demo
+      - name: Install twice and test PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./link-skills.ps1
+          ./link-skills.ps1
+          ./skills/run-watch/scripts/python.ps1 ./skills/run-watch/scripts/run.py doctor
+          if ($LASTEXITCODE -ne 0) { throw 'Doctor failed' }
+          ./skills/run-watch/scripts/python.ps1 ./skills/run-watch/scripts/run.py demo

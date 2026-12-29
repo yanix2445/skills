@@ -39,6 +39,9 @@ for file in (
     "scripts/run.py",
     "scripts/archive.py",
     "scripts/treg.sh",
+    "scripts/python.ps1",
+    "scripts/runtime.py",
+    "scripts/treg-cli.py",
     "scripts/treg-route.py",
 ):
     if not (ROOT / file).is_file():
