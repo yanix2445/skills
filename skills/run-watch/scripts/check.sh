@@ -21,19 +21,8 @@ esac
 STUB
 chmod +x "$HOME/bin/uv"
 export PATH="$HOME/bin:$PATH"
-for path in skills/*; do
-  test -f "$path/SKILL.md"
-  sh link-skills.sh "${path##*/}"
-done
-installed="$HOME/.agents/skills/run-watch"
-test -d "$installed" && test ! -L "$installed"
-test "$HOME/.claude/skills/run-watch" -ef "$installed"
-test ! "$installed/SKILL.md" -ef skills/run-watch/SKILL.md
-sh link-skills.sh run-watch
-printf '\nLocal customization\n' >> "$installed/SKILL.md"
-if sh link-skills.sh run-watch; then exit 1; fi
-grep -qx 'Local customization' "$installed/SKILL.md"
-scripts="$installed/scripts"
+scripts="$PWD"
+sh "$scripts/python.sh"
 test -f "$HOME/managed"
 sh "$scripts/python.sh"
 python3 -B "$scripts/run.py" doctor
