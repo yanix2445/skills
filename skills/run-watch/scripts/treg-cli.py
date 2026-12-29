@@ -17,10 +17,10 @@ if os.getenv("RUN_WATCH_TEST_DIR") and not (
 os.environ["TREG_NO_AUTO_UPDATE"] = "1"
 cli = shutil.which("treg")
 if not cli:
-    print("Treg missing. Check MCP.", file=sys.stderr)
+    print("Treg missing. Use public sources.", file=sys.stderr)
     sys.exit(127)
 version = subprocess.run([cli, "--version"], capture_output=True, text=True, timeout=10)
 if version.returncode or version.stdout.strip() != "treg 1.4.0":
-    print("Expected Treg 1.4.0. Check MCP.", file=sys.stderr)
+    print("Expected Treg 1.4.0. Use public sources.", file=sys.stderr)
     sys.exit(126)
 sys.exit(subprocess.call([cli, *args]))

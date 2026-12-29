@@ -22,7 +22,7 @@ Offer a separate one-time demo after configuration. Only on explicit approval fo
 
 ## Connection checks
 
-For explicit skill doctor, use run.py doctor --live for Treg. For check-mcp only, inspect the host balance read-only then repeat with --live --mcp connected or --live --mcp unavailable. Respect opt-out. No content searches, paid calls or email. Plain run.py doctor stays offline.
+For explicit skill doctor, use run.py doctor --live for Treg. The route is cli, public or disabled. Respect opt-out. No content searches, paid calls or email. Plain run.py doctor stays offline.
 
 For setup with email selected, explicit skill doctor and immediately before every authorized delivery, inspect the configured provider using the host. Read the authenticated profile or verified send-as identity and check for a usable HTML send action. A read-only identity alone does not demonstrate send capability. Never send a probe. Pass --provider NAME --verified-sender ADDRESS to run.py doctor only for a freshly observed, authorized sender with HTML support. Otherwise pass --mail-problem disconnected, unavailable or no-html. These flags describe host observations, not authentication tokens. Never copy a configured address as proof. Report unchecked or mismatched identities honestly. Separate connector readiness from actual delivery.
 

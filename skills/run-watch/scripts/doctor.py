@@ -67,7 +67,6 @@ print(
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--live", action="store_true")
-parser.add_argument("--mcp", choices=["connected", "unavailable"])
 parser.add_argument("--provider")
 parser.add_argument("--verified-sender")
 parser.add_argument("--mail-problem", choices=["disconnected", "unavailable", "no-html"])
@@ -76,6 +75,4 @@ print("Delivery:", SETTINGS["delivery"], SETTINGS["provider"])
 print("Mail connection:", status(SETTINGS, args.provider, args.verified_sender, args.mail_problem))
 if args.live:
     command = [sys.executable, "-B", str(ROOT / "scripts/treg-route.py")]
-    if args.mcp:
-        command.extend(["--mcp", args.mcp])
     print("Treg route:", subprocess.check_output(command, text=True).strip())

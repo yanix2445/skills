@@ -12,7 +12,7 @@ Use the absolute skill directory S. A copied folder runs setup at first use. The
 
 On Windows use PowerShell paths and $env: variables throughout. Use curl.exe for feeds. PowerShell scripts must be allowed by local policy. The repository installer creates NTFS directory junctions. POSIX requires sh, curl, mktemp and either sha256sum or shasum. Supported targets depend on the uv installer and managed CPython builds for the architecture and C library. Never assume every Linux distribution is supported. Stop on failure and report the error without bypassing certificate, checksum or OS checks.
 
-Treg remains optional. Use the official 1.4.0 binary matching the OS and architecture on PATH. The launcher checks its exact version and suppresses background updates. If unavailable, follow the MCP and public fallbacks. No credentials, account changes or email are part of setup.
+Treg remains optional. Use the official 1.4.0 binary matching the OS and architecture on PATH. The launcher checks its exact version and suppresses background updates. If unavailable, continue directly with public sources. No credentials, account changes or email are part of setup.
 
 ## Installation receipt and changes
 
