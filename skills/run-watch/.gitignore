@@ -1,9 +1,0 @@
-# Python et outils de développement
-__pycache__/
-*.pyc
-.venv/
-.ruff_cache/
-
-# Données de veille et messages locaux
-*.sqlite3*
-*.eml
