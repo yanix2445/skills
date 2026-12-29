@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-python3 -B "$(dirname "$0")/settings.py" || exit $?
+sh "$(dirname "$0")/python.sh" "$(dirname "$0")/settings.py" || exit $?
 if [ -n "${RUN_WATCH_TEST_DIR:-}" ]; then
   case "${1:-}:${2:-}" in
     whoami:*|balance:*|catalog:search|catalog:get|call:*:free) ;;

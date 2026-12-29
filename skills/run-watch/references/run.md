@@ -1,6 +1,6 @@
 # Portable workflow
 
-Use Python 3.11+ with Europe/Paris zone data. Set S to the absolute skill directory. Run python3 -B "$S/scripts/run.py" followed by one command below. Use Portly where required by host instructions, otherwise invoke directly. No external Python dependencies for collection or rendering.
+On macOS and Linux, follow [automatic runtime setup](runtime.md). Set S to the absolute skill directory. Run sh "$S/scripts/python.sh" "$S/scripts/run.py" followed by one command below. Use Portly where required by host instructions, otherwise invoke directly. No external Python dependencies for collection or rendering.
 
 - For a live test, create a private temporary directory and export RUN_WATCH_TEST_DIR with its absolute path for every command in that test. Use the current timestamp with offset as --end for the last 24 hours. Follow daily research with free routes only, then use test FILE. No live history, paid access or delivery operations. Never set this variable for real editions.
 - For explicit skill doctor also follow [connection checks](delivery.md). Offline doctor checks bundled assets, output path, local settings and curl availability. Only for live collection with Treg enabled, check CLI first, then MCP if needed as described in [Treg](treg.md).

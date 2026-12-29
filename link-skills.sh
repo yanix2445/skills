@@ -16,6 +16,9 @@ for name do
       [ "$dest" -ef "$source" ] || { echo "Existing installation preserved: $dest" >&2; exit 1; }
     fi
   done
+  if [ "$name" = run-watch ]; then
+    sh "$source/scripts/python.sh"
+  fi
   for root in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
     mkdir -p "$root"
     dest="$root/$name"

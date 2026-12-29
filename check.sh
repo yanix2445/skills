@@ -4,11 +4,29 @@ cd "$(dirname "$0")"
 HOME=$(mktemp -d)
 export HOME
 unset RUN_WATCH_TEST_DIR RUN_WATCH_CONFIG RUN_WATCH_PROFILE RUN_WATCH_NO_TREG XDG_CONFIG_HOME XDG_DATA_HOME
+# Keep offline tests independent of real downloads.
+mkdir -p "$HOME/bin"
+cat > "$HOME/bin/uv" <<'STUB'
+#!/bin/sh
+case "$*" in
+  "--no-config python find --managed-python --no-python-downloads 3.13")
+    test -f "$HOME/managed" || exit 1
+    command -v python3 ;;
+  "--no-config python install --no-bin 3.13")
+    test ! -f "$HOME/managed" || exit 99
+    touch "$HOME/managed" ;;
+  *) exit 98 ;;
+esac
+STUB
+chmod +x "$HOME/bin/uv"
+export PATH="$HOME/bin:$PATH"
 for path in skills/*; do
   test -f "$path/SKILL.md"
   sh link-skills.sh "${path##*/}"
 done
 scripts=skills/run-watch/scripts
+test -f "$HOME/managed"
+sh "$scripts/python.sh"
 python3 -B "$scripts/run.py" doctor
 python3 -B "$scripts/check-budget.py"
 python3 -B "$scripts/check-render.py"
@@ -46,7 +64,7 @@ echo 'Treg launcher and opt-out checks passed'
 unset RUN_WATCH_CONFIG
 isolated="$HOME/no-treg"
 mkdir "$isolated"
-for tool in python3 dirname sh; do
+for tool in python3 dirname sh uv; do
   ln -s "$(command -v "$tool")" "$isolated/$tool"
 done
 status=0
