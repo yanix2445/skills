@@ -1,21 +1,15 @@
-# Native Windows installer for run-watch. Preserve other installations.
+# Keep the user installation independent from the checkout.
 $ErrorActionPreference = 'Stop'
-$source = (Resolve-Path (Join-Path $PSScriptRoot 'skills/run-watch')).Path
-$roots = @((Join-Path $HOME '.agents/skills'), (Join-Path $HOME '.claude/skills'))
-foreach ($root in $roots) {
-    $dest = Join-Path $root 'run-watch'
-    $existing = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
-    if ($existing -and ($existing.LinkType -ne 'Junction' -or $existing.Target -notcontains $source)) {
-        throw "Existing installation preserved: $dest"
-    }
+$launcher = Join-Path $PSScriptRoot 'skills/run-watch/scripts/python.ps1'
+$python = & $launcher | Select-Object -Last 1
+if ($LASTEXITCODE -ne 0 -or !$python) { throw 'Runtime check failed' }
+& $python -B (Join-Path $PSScriptRoot 'install-skill.py') run-watch
+if ($LASTEXITCODE -ne 0) { throw 'Installation stopped' }
+$target = Join-Path $HOME '.agents/skills/run-watch'
+$aliasRoot = Join-Path $HOME '.claude/skills'
+$aliasPath = Join-Path $aliasRoot 'run-watch'
+if (!(Test-Path -LiteralPath $aliasPath)) {
+    New-Item -ItemType Directory -Force -Path $aliasRoot | Out-Null
+    New-Item -ItemType Junction -Path $aliasPath -Target $target | Out-Null
 }
-& (Join-Path $source 'scripts/python.ps1')
-if ($LASTEXITCODE -ne 0) { throw 'Runtime check failed' }
-foreach ($root in $roots) {
-    New-Item -ItemType Directory -Force -Path $root | Out-Null
-    $dest = Join-Path $root 'run-watch'
-    if (!(Test-Path -LiteralPath $dest)) {
-        New-Item -ItemType Junction -Path $dest -Target $source | Out-Null
-    }
-    if (!(Test-Path -LiteralPath (Join-Path $dest 'SKILL.md'))) { throw "Invalid link: $dest" }
-}
+if (!(Test-Path -LiteralPath (Join-Path $aliasPath 'SKILL.md'))) { throw 'Invalid junction' }

@@ -35,14 +35,14 @@ jobs:
         run: |
           sh link-skills.sh run-watch
           sh link-skills.sh run-watch
-          sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py doctor
-          sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py demo
+          sh "$HOME/.agents/skills/run-watch/scripts/python.sh" "$HOME/.agents/skills/run-watch/scripts/run.py" doctor
+          sh "$HOME/.agents/skills/run-watch/scripts/python.sh" "$HOME/.agents/skills/run-watch/scripts/run.py" demo
       - name: Install twice and test PowerShell
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           ./link-skills.ps1
           ./link-skills.ps1
-          ./skills/run-watch/scripts/python.ps1 ./skills/run-watch/scripts/run.py doctor
+          & "$HOME/.agents/skills/run-watch/scripts/python.ps1" "$HOME/.agents/skills/run-watch/scripts/run.py" doctor
           if ($LASTEXITCODE -ne 0) { throw 'Doctor failed' }
-          ./skills/run-watch/scripts/python.ps1 ./skills/run-watch/scripts/run.py demo
+          & "$HOME/.agents/skills/run-watch/scripts/python.ps1" "$HOME/.agents/skills/run-watch/scripts/run.py" demo

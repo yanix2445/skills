@@ -6,7 +6,9 @@ Un dossier autonome par skill dans `skills/`. Les versions Git portent le nom du
 
 **En installant run-watch sur macOS, Linux ou Windows, vous acceptez la préparation automatique de uv 0.14.0 et de Python 3.15.3 géré par uv, sans confirmation supplémentaire.** Le lanceur réutilise les prérequis présents. Si vous copiez le dossier sans utiliser le script d’installation, cette préparation a lieu à la première utilisation.
 
-Les composants manquants nécessitent Internet et un dossier personnel accessible en écriture. Les lanceurs vérifient les versions exactes. Aucune commande Homebrew, apt ou winget. [Détails et dépannage](skills/run-watch/references/runtime.md).
+L’installateur copie le skill dans `~/.agents/skills/run-watch/` et relie Claude Code à ce dossier. Le clone peut ensuite être déplacé sans affecter l’installation. Une réinstallation identique est sans effet sur le skill. Si une ancienne installation, une personnalisation ou un lien vers le clone existe, le script s’arrête. Pour changer de version, sauvegardez le dossier installé et tout ancien lien direct de Claude Code hors des dossiers de skills, puis relancez le script depuis la version choisie.
+
+Les composants manquants nécessitent Internet et un dossier personnel accessible en écriture. Les lanceurs vérifient les versions exactes. Le lanceur gère lui-même les installations nécessaires. [Détails et dépannage](skills/run-watch/references/runtime.md).
 
 **macOS** — Si uv manque, priorité à Homebrew déjà installé quand la version stable prévue est disponible en binaire. Sinon le lanceur utilise Astral, sans installer Homebrew.
 
@@ -16,7 +18,7 @@ Les deux systèmes utilisent la même commande depuis le dépôt cloné.
 
 ```sh
 sh link-skills.sh run-watch
-sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py doctor
+sh "$HOME/.agents/skills/run-watch/scripts/python.sh" "$HOME/.agents/skills/run-watch/scripts/run.py" doctor
 ```
 
 **Windows natif** — Depuis PowerShell, avec scripts autorisés, jonctions NTFS et curl.exe pour les flux.
@@ -60,7 +62,7 @@ cd skills
 sh check.sh
 ```
 
-Le contrôle utilise un dossier utilisateur temporaire. Il vérifie les liens pour les deux agents, le diagnostic de run-watch, le budget simulé et le rendu de la newsletter. Il génère une démo hors ligne sans envoyer de courriel. GitHub Actions répète ces contrôles sur les demandes de fusion et les changements de `main`.
+Le contrôle utilise un dossier utilisateur temporaire. Il vérifie la copie indépendante, le lien Claude Code, la préservation des personnalisations, le diagnostic de run-watch, le budget simulé et le rendu de la newsletter. Il génère une démo hors ligne sans envoyer de courriel. GitHub Actions répète ces contrôles sur les demandes de fusion et les changements de `main`.
 
 ## Réception par e-mail
 
