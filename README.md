@@ -8,7 +8,11 @@ Un dossier autonome par skill dans `skills/`. Les versions Git portent le nom du
 
 Les composants manquants nécessitent Internet et un dossier personnel accessible en écriture. Les lanceurs vérifient les versions exactes. Aucune commande Homebrew, apt ou winget. [Détails et dépannage](skills/run-watch/references/runtime.md).
 
-**macOS et Linux** — Depuis le dépôt cloné, avec sh, curl, mktemp et sha256sum ou shasum. La compatibilité dépend des binaires uv et Python disponibles pour le processeur et la bibliothèque système. Toutes les distributions ne sont pas garanties.
+**macOS** — Si uv manque, priorité à Homebrew déjà installé quand la version stable prévue est disponible en binaire. Sinon le lanceur utilise Astral, sans installer Homebrew.
+
+**Linux** — Un seul installateur Astral pour toutes les distributions compatibles. La disponibilité dépend du processeur et des bibliothèques système. Il faut sh, curl, mktemp et sha256sum ou shasum pour le démarrage sans uv.
+
+Les deux systèmes utilisent la même commande depuis le dépôt cloné.
 
 ```sh
 sh link-skills.sh run-watch
@@ -27,6 +31,8 @@ sh skills/run-watch/scripts/python.sh skills/run-watch/scripts/run.py doctor
 Ouvrir une nouvelle session. Utiliser `$run-watch test` dans Codex ou `/run-watch test` dans Claude Code. Les scripts déterministes utilisent Python 3.15.3, les données de fuseaux horaires et curl pour les flux. La recherche, la vérification et la rédaction nécessitent un agent. Treg reste facultatif. La veille utilise en priorité sa CLI native 1.4.0, puis le connecteur MCP si la CLI est indisponible ou déconnectée. Si les deux accès échouent, elle continue sur les sources publiques. Seul le message final de la tâche planifiée propose alors de connecter Treg. Un refus désactive les deux accès et ce rappel. Demander « sans Treg » pour une édition ou ajouter `"treg": false` dans les réglages privés pour le désactiver durablement. La variable `RUN_WATCH_NO_TREG=1` le désactive aussi pour une exécution. La veille utilise alors les flux RSS et Atom, les pages publiques et les sous-titres disponibles. Pour connecter la CLI, exécuter `sh skills/run-watch/scripts/treg.sh login` puis vérifier avec `sh skills/run-watch/scripts/treg.sh whoami`. Sans connexion, la veille continue sur les sources publiques. Par défaut, les éditions restent locales.
 
 ## Première utilisation
+
+Le skill présente les versions, les outils réutilisés, les nouvelles installations et leurs commandes. Le bilan local reste dans `~/.local/share/run-watch/runtime/installation.json`. Les téléchargements utilisent les contrôles SHA-256 des lanceurs et gestionnaires. Pour changer de méthode, demander au skill de passer à Astral ou à un uv déjà présent dans le PATH. La préférence est mémorisée après validation. Les outils préexistants ou partagés restent en place.
 
 Lancer `$run-watch setup` dans Codex ou `/run-watch setup` dans Claude Code. L’agent propose le catalogue technologique fourni, des retouches ciblées ou un catalogue indépendant (Markdown, JSON, CSV, OPML ou création accompagnée). Il fait valider les rubriques et les préférences avant l’enregistrement.
 

@@ -75,3 +75,38 @@ test "$(PATH="$isolated" python3 -B "$route")" = check-mcp
 PATH="$isolated" python3 -B "$scripts/run.py" doctor | grep 'Treg CLI .*unavailable'
 PATH="$isolated" python3 -B "$scripts/run.py" demo
 echo 'Offline preview without treg passed'
+
+# Simulate a clean Mac with Homebrew, then a different user preference.
+(
+  export HOME=$(mktemp -d)
+  mkdir -p "$HOME/mock" "$HOME/formula/bin"
+  cp "$(command -v uv)" "$HOME/uv-stub"
+  export PATH="$HOME/mock:$(dirname "$(command -v python3)"):/usr/bin:/bin"
+  printf '%s\n' '#!/bin/sh' 'echo Darwin' > "$HOME/mock/uname"
+  cat > "$HOME/mock/brew" <<'STUB'
+#!/bin/sh
+case "$*" in
+  "--prefix uv") echo "$HOME/formula" ;;
+  "list --versions uv") exit 1 ;;
+  "info --formula uv") echo '==> uv: stable 0.14.0 (bottled), HEAD' ;;
+  "install --force-bottle uv") cp "$HOME/uv-stub" "$HOME/formula/bin/uv" ;;
+  *) exit 99 ;;
+esac
+STUB
+  chmod +x "$HOME/mock/uname" "$HOME/mock/brew"
+  # Hide the host uv while keeping the real interpreter.
+  ln -s "$(command -v python3)" "$HOME/mock/python3"
+  export PATH="$HOME/mock:/usr/bin:/bin"
+  sh "$scripts/python.sh"
+  sh "$scripts/python.sh"
+  receipt="$HOME/.local/share/run-watch/runtime/installation.json"
+  test "$(grep -c 'brew install --force-bottle uv' "$receipt")" = 1
+  cp "$HOME/uv-stub" "$HOME/mock/uv"
+  RUN_WATCH_UV_METHOD=path sh "$scripts/python.sh"
+  grep -q '"method": "path"' "$receipt"
+  printf '%s\n' '#!/bin/sh' 'exit 0' > "$HOME/mock/curl"
+  chmod +x "$HOME/mock/curl"
+  if RUN_WATCH_UV_METHOD=astral sh "$scripts/python.sh" 2>"$HOME/error"; then exit 1; fi
+  grep -q 'checksum mismatch' "$HOME/error"
+  grep -qx path "$HOME/.local/share/run-watch/runtime/method"
+)
