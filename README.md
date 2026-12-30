@@ -4,7 +4,7 @@ Chaque dossier sous `skills/` contient un skill autonome avec son guide, ses res
 
 ## Catalogue
 
-Aucun skill disponible pour le moment.
+- [`check-agent-quotas`](skills/check-agent-quotas/SKILL.md) — Vérifie la présence, la connexion, le chemin binaire et les quotas 5h/7j restants de Codex, Antigravity et Claude Code via `agent-quotas` (terminal, `--llm`, `--json` et import Python).
 
 ## Installation avec Vercel Skills
 
