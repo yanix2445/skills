@@ -37,8 +37,9 @@ npx skills add yanix2445/skills --skill <nom-du-skill> -g
 │
 ◇  Available Skills
 │    check-agent-quotas
-│      Checks presence, sign-in state, CLI binary paths and remaining 5h/7d quotas
-│      for Codex, Antigravity and Claude Code via agent-quotas.
+│      Checks presence, sign-in state, CLI binary paths, remaining 5h/7d quotas
+│      and active-session token usage for Codex, Antigravity and Claude Code
+│      via agent-quotas.
 │
 └  Use --skill <name> to install specific skills
 ```
@@ -53,7 +54,7 @@ Un seul skill publié pour le moment. J'ajoute les suivants quand ils ont tourn�
 
 | Skill | Version | Ce qu'il fait | Prérequis | Documentation |
 | :--- | :---: | :--- | :--- | :--- |
-| [`check-agent-quotas`](#check-agent-quotas) | `v1.0.0` | Vérifie présence, connexion, binaires et quotas 5 h / 7 jours de Codex, Antigravity et Claude Code via `agent-quotas` (zéro token LLM). | `agent-quotas` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/check-agent-quotas/SKILL.md) · [`usage.md`](skills/check-agent-quotas/references/usage.md) |
+| [`check-agent-quotas`](#check-agent-quotas) | `v1.1.0` | Vérifie présence, connexion, binaires, quotas et tokens consommés par session 5 h / 7 jours de Codex, Antigravity et Claude Code via `agent-quotas` (zéro token LLM). | `agent-quotas` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/check-agent-quotas/SKILL.md) · [`usage.md`](skills/check-agent-quotas/references/usage.md) |
 
 ### `check-agent-quotas`
 
@@ -67,8 +68,8 @@ npx skills add yanix2445/skills --skill check-agent-quotas -g
 Exemple de sortie lue par l'agent (`agent-quotas --llm`) :
 
 ```text
-codex  | connected    | 5h=45%(3h48m) 7d=91%(6j22h)
-agy    | connected    | gemini:5h=75%(4h43m),7d=94%(6j23h) claude:5h=100%,7d=100%
+codex  | connected    | 5h=64%(4h23m,9.7Mtok) 7d=80%(6j18h,36.9Mtok)
+agy    | connected    | gemini:5h=64%(2h20m,9.3Mtok),7d=62%(3j19h,49.5Mtok) claude:5h=100%(0tok),7d=100%(0tok)
 claude | disconnected
 ```
 

@@ -12,6 +12,9 @@
   - `7d` (`gemini_7d`, `claude_7d`, `7d`): weekly subscription allowance. Even if `5h` just refreshed to `100%`, a depleted `7d` window caps capacity until the weekly reset.
   - **Rule of thumb**: an agent's effective available capacity is `min(5h, 7d)` for the model family you plan to run (`~15%` comfortable floor for 1 standard task, `>= 35%` for multi-step or parallel work).
 - **Model groups inside Antigravity (`agy`)**: Antigravity tracks Gemini models (`gemini_5h`, `gemini_7d`) separately from partner models (`claude_5h`, `claude_7d`). Gemini can be low while Claude-on-Antigravity is still at `100%`.
+- **Quota-aligned token consumption (`5h` & `7d` sessions)**:
+  - Each quota bucket also reports the tokens consumed on this Mac during its active quota cycle (`[resets_at - 5h, now]` and `[resets_at - 7d, now]`, or `0` when a bucket is untouched at `100%` with no active reset timer).
+  - Provider counters are normalized so every agent uses the exact same definition: `input` (non-cached input + cache creation), `cached` (prompt-cache reads), `output` (generated output + reasoning), and `total` (`input + cached + output`).
 
 ---
 
@@ -22,7 +25,7 @@
 agent-quotas
 agent-quotas --pretty          # Force graphical card even when stdout is not a TTY
 
-# 2. AI Agent mode: strictly 1 compact line per agent (<= 78 chars, no ANSI)
+# 2. AI Agent mode: strictly 1 compact line per agent (no ANSI)
 agent-quotas --llm
 agent-quotas -a codex --llm    # Single line for Codex only
 agent-quotas -a agy --llm      # Single line for Antigravity only
@@ -51,12 +54,12 @@ Each agent produces **exactly one line**:
 Example:
 
 ```text
-codex | connected | 5h=45%(3h48m) 7d=91%(6j22h)
-agy | connected | gemini:5h=75%(4h43m),7d=94%(6j23h) claude:5h=100%,7d=100%
+codex | connected | 5h=64%(4h23m,9.7Mtok) 7d=80%(6j18h,36.9Mtok)
+agy | connected | gemini:5h=64%(2h20m,9.3Mtok),7d=62%(3j19h,49.5Mtok) claude:5h=100%(0tok),7d=100%(0tok)
 claude | disconnected
 ```
 
-- `connected`: CLI is signed in. Quota tokens show `<window>=<remaining_pct>%(<time_until_reset>)`. When a bucket is untouched (`100%` with no active reset timer), the parentheses are omitted (`claude:5h=100%,7d=100%`).
+- `connected`: CLI is signed in. Quota tokens show `<window>=<remaining_pct>%(<time_until_reset>,<tokens>tok)` when a timer is active, or `<window>=<remaining_pct>%(<tokens>tok)` (e.g. `100%(0tok)`) when untouched.
 - `disconnected`: software is installed (`present=true`), but CLI is not authenticated.
 - `absent`: neither the CLI nor the `.app` bundle is installed (`present=false`).
 
@@ -64,7 +67,7 @@ claude | disconnected
 
 ```json
 {
-  "timestamp": "2026-12-30T04:33:55Z",
+  "timestamp": "2026-12-30T08:24:50Z",
   "agents": {
     "codex": {
       "present": true,
@@ -72,14 +75,26 @@ claude | disconnected
       "bin": "/opt/homebrew/bin/codex",
       "quotas": {
         "5h": {
-          "remaining_pct": 24.0,
-          "resets_at": "2026-12-30T07:46:38Z",
-          "resets_in_s": 11563
+          "remaining_pct": 64.0,
+          "resets_at": "2026-12-30T12:48:39Z",
+          "resets_in_s": 15829,
+          "tokens": {
+            "input": 136783,
+            "cached": 9493684,
+            "output": 30025,
+            "total": 9660492
+          }
         },
         "7d": {
-          "remaining_pct": 88.0,
+          "remaining_pct": 80.0,
           "resets_at": "2027-01-06T02:46:38Z",
-          "resets_in_s": 598363
+          "resets_in_s": 584508,
+          "tokens": {
+            "input": 489920,
+            "cached": 36264674,
+            "output": 114681,
+            "total": 36869275
+          }
         }
       }
     },
@@ -88,10 +103,30 @@ claude | disconnected
       "connected": true,
       "bin": "/opt/homebrew/bin/agy",
       "quotas": {
-        "gemini_5h": { "remaining_pct": 75.0, "resets_at": "2026-12-30T09:16:55Z", "resets_in_s": 16980 },
-        "gemini_7d": { "remaining_pct": 94.0, "resets_at": "2027-01-06T03:55:07Z", "resets_in_s": 602472 },
-        "claude_5h": { "remaining_pct": 100.0, "resets_at": null, "resets_in_s": null },
-        "claude_7d": { "remaining_pct": 100.0, "resets_at": null, "resets_in_s": null }
+        "gemini_5h": {
+          "remaining_pct": 64.5,
+          "resets_at": "2026-12-30T10:44:50Z",
+          "resets_in_s": 8400,
+          "tokens": { "input": 801771, "cached": 8346425, "output": 165267, "total": 9313463 }
+        },
+        "gemini_7d": {
+          "remaining_pct": 61.5,
+          "resets_at": "2027-01-03T03:55:07Z",
+          "resets_in_s": 329417,
+          "tokens": { "input": 3360604, "cached": 45655495, "output": 520879, "total": 49536978 }
+        },
+        "claude_5h": {
+          "remaining_pct": 100.0,
+          "resets_at": null,
+          "resets_in_s": null,
+          "tokens": { "input": 0, "cached": 0, "output": 0, "total": 0 }
+        },
+        "claude_7d": {
+          "remaining_pct": 100.0,
+          "resets_at": null,
+          "resets_in_s": null,
+          "tokens": { "input": 0, "cached": 0, "output": 0, "total": 0 }
+        }
       }
     },
     "claude": {
@@ -109,6 +144,7 @@ Field notes:
 - `bin` (`string | null`): absolute path to the resolved CLI executable (prioritizing `/opt/homebrew/bin/<cli>`). Downstream scripts can execute this path directly instead of relying on `PATH`.
 - `remaining_pct` (`float`): `0.0` to `100.0`. Expired `resets_at` timestamps are automatically normalized to `100.0` with `resets_at: null`.
 - `resets_in_s` (`int | null`): seconds remaining until quota refresh (`null` when untouched at `100%`).
+- `tokens` (`{input, cached, output, total}`): local `.jsonl` session tokens consumed on this machine inside the active `[resets_at - window, now]` cycle (`0` when untouched at `100%`).
 
 ---
 
@@ -176,11 +212,11 @@ export async function readAgentQuotas() {
 
 ## 5. How Collectors Work & Troubleshooting
 
-| Agent | Homebrew Cask | Binary | Quota Source | Auth Fix (user runs in terminal) |
+| Agent | Homebrew Cask | Binary | Quota & Token Source | Auth Fix (user runs in terminal) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Codex** | `codex` | `/opt/homebrew/bin/codex` | `codex app-server` (`account/rateLimits/read`) reconciled with latest `~/.codex/sessions/**/*.jsonl` `rate_limits` | `codex login` (`codex login status`) |
-| **Antigravity** | `antigravity-cli` | `/opt/homebrew/bin/agy` | `agy usage --json` (`command.data.groups[*].buckets[*]`) | `agy login` (`agy usage`) |
-| **Claude Code** | `claude-code` | `/opt/homebrew/bin/claude` | `claude auth status` + `claude -p "/usage" --output-format stream-json --verbose --no-session-persistence` | `claude auth login` (`claude auth status`) |
+| **Codex** | `codex` | `/opt/homebrew/bin/codex` | `codex app-server` (`account/rateLimits/read`) + `~/.codex/{sessions,archived_sessions}/**/*.jsonl` (`rate_limits` & deduplicated `token_count`) | `codex login` (`codex login status`) |
+| **Antigravity** | `antigravity-cli` | `/opt/homebrew/bin/agy` | `agy usage --json` + `~/.gemini/{antigravity,antigravity-cli}/brain/*/.system_generated/logs/transcript.jsonl` (`PLANNER_RESPONSE`) | `agy login` (`agy usage`) |
+| **Claude Code** | `claude-code` | `/opt/homebrew/bin/claude` | `claude auth status` + `claude -p "/usage" --output-format stream-json --verbose --no-session-persistence` + `~/.claude/projects/**/*.jsonl` (`assistant` deduplicated by `message.id`) | `claude auth login` (`claude auth status`) |
 
 ### Restoring on a Fresh Mac
 
