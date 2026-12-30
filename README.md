@@ -33,13 +33,19 @@ npx skills add yanix2445/skills --skill <nom-du-skill> -g
 ┌   skills
 │
 ◇  Source: https://github.com/yanix2445/skills.git
-◇  Found 1 skill
+◇  Found 2 skills
 │
 ◇  Available Skills
 │    check-agent-quotas
 │      Checks presence, sign-in state, CLI binary paths, remaining 5h/7d quotas,
 │      provenance/scope and active-session token usage for Codex, Antigravity
 │      and Claude Code via agent-quotas.
+│
+│    rss-feeds
+│      Fetches, filters, deduplicates and extracts Markdown from RSS, Atom and
+│      JSON Feed sources via rss-feeds. Use when checking tech watch or news
+│      feeds, filtering articles by tag or time/date window, extracting a full
+│      webpage article, managing saved feeds, or scripting RSS pipelines.
 │
 └  Use --skill <name> to install specific skills
 ```
@@ -50,11 +56,12 @@ Choisis tes agents dans le menu interactif, puis ouvre une nouvelle session pour
 
 ## Skills disponibles
 
-Un seul skill publié pour le moment. J'ajoute les suivants quand ils ont tourné assez longtemps sur mon poste pour être fiables.
+Deux skills publiés pour le moment. J'ajoute les suivants quand ils ont tourné assez longtemps sur mon poste pour être fiables.
 
 | Skill | Version | Ce qu'il fait | Prérequis | Documentation |
 | :--- | :---: | :--- | :--- | :--- |
 | [`check-agent-quotas`](#check-agent-quotas) | `v1.2.0` | Vérifie présence, connexion, binaires, quotas, provenance/portée et tokens consommés par session 5 h / 7 jours de Codex, Antigravity et Claude Code via `agent-quotas` (zéro token LLM). | `agent-quotas` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/check-agent-quotas/SKILL.md) · [`usage.md`](skills/check-agent-quotas/references/usage.md) |
+| [`rss-feeds`](#rss-feeds) | `v1.0.0` | Récupère, filtre par tags ou plages horaires/dates (`mn`, `h`, `J`, `HH:MM`, `JJ/MM/AAAA`), déduplique (`--new`) et extrait en Markdown des flux RSS, Atom et JSON Feed via `rss-feeds`. | `rss-feeds` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/rss-feeds/SKILL.md) · [`usage.md`](skills/rss-feeds/references/usage.md) |
 
 ### `check-agent-quotas`
 
@@ -82,6 +89,36 @@ claude | disconnected
 
 </details>
 
+### `rss-feeds`
+
+> [!NOTE]
+> Ce skill pilote mon CLI local `rss-feeds` (script autonome `uv` sur macOS), dont l'installation et les schémas de sortie sont détaillés dans [`references/usage.md`](skills/rss-feeds/references/usage.md).
+
+```sh
+npx skills add yanix2445/skills --skill rss-feeds -g
+```
+
+Exemple de veille lue par l'agent (`rss-feeds -t secu --from 10mn --to 12h --max 2 --llm`) :
+
+```text
+articles=2 feeds_ok=2/2
+- [IT-Connect] 2026-12-30 20:57 | La fondation Apache piratée à cause d'une démo en ligne | https://www.it-connect.fr/fondation-apache-piratage-demo-syncope-cve-2026-149407/
+  Un pirate est entré dans l'infrastructure de la fondation Apache via une démo publique de Syncope avec un accès administrateur...
+- [CERT-FR] 2026-12-30 00:00 | Multiples vulnérabilités dans Meteor | https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1758/
+  De multiples vulnérabilités ont été découvertes dans Meteor...
+```
+
+<details>
+<summary>Autres modes couverts par le skill (<code>extract</code>, <code>--new</code>, <code>--json</code>, OPML, Python)</summary>
+
+- `rss-feeds extract <url> --llm` : extraction Markdown complète d'un seul article (évite de charger tout un lot avec `--full`)
+- `rss-feeds --new -t secu --json` : suivi anti-doublon SQLite WAL + cache HTTP `304 Not Modified`
+- `rss-feeds --from "22/06/2022 10:22" --to "22/08/2022 12:00" --max 20` : plages horaires et calendaires en heure locale (été/hiver)
+- `rss-feeds import` / `export` : import et export d'abonnements OPML 2.0
+- `from rss_feeds import fetch_feeds, extract_article` : import Python direct
+
+</details>
+
 ## Organisation du dépôt
 
 ```text
@@ -90,7 +127,11 @@ claude | disconnected
 ├── docs/
 │   └── creer-un-skill.md     # Guide pour créer, tester et publier un skill
 ├── skills/
-│   └── check-agent-quotas/
+│   ├── check-agent-quotas/
+│   │   ├── SKILL.md          # Instructions chargées par l'agent
+│   │   └── references/
+│   │       └── usage.md      # Référence complète lue à la demande
+│   └── rss-feeds/
 │       ├── SKILL.md          # Instructions chargées par l'agent
 │       └── references/
 │           └── usage.md      # Référence complète lue à la demande
