@@ -1,0 +1,80 @@
+<svg viewBox="0 0 920 260" width="920" height="260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="yanix2445/skills — Skills pour Claude Code, Codex et Antigravity">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="glow-emerald" cx="18%" cy="15%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-sky" cx="88%" cy="85%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="259" rx="16" fill="url(#bg)" stroke="#1e293b"/>
+  <rect x="1" y="1" width="918" height="258" rx="16" fill="url(#glow-emerald)"/>
+  <rect x="1" y="1" width="918" height="258" rx="16" fill="url(#glow-sky)"/>
+
+  <!-- Left column: repo identity -->
+  <g transform="translate(42, 44)">
+    <rect width="128" height="26" rx="13" fill="#0f2922" stroke="#14532d"/>
+    <circle cx="15" cy="13" r="3.5" fill="#34d399"/>
+    <text x="26" y="17.5" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">public skills</text>
+
+    <text x="0" y="76" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-1">skills</text>
+    <text x="108" y="76" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="22">/ yanix2445</text>
+
+    <text x="0" y="108" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15">Des skills prêts à brancher sur</text>
+    <text x="0" y="130" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600">Claude Code, Codex &amp; Antigravity.</text>
+
+    <g transform="translate(0, 152)">
+      <rect width="104" height="24" rx="6" fill="#162033" stroke="#293548"/>
+      <text x="12" y="16" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">claude-code</text>
+
+      <rect x="112" width="62" height="24" rx="6" fill="#162033" stroke="#293548"/>
+      <text x="124" y="16" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">codex</text>
+
+      <rect x="182" width="104" height="24" rx="6" fill="#162033" stroke="#293548"/>
+      <text x="194" y="16" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">antigravity</text>
+    </g>
+  </g>
+
+  <!-- Right column: terminal preview -->
+  <g transform="translate(418, 30)">
+    <rect width="466" height="200" rx="12" fill="#0b1019" stroke="#303b4d"/>
+    <path d="M 0 12 Q 0 0 12 0 L 454 0 Q 466 0 466 12 L 466 32 L 0 32 Z" fill="#141c2b"/>
+    <line x1="0" y1="32" x2="466" y2="32" stroke="#243044"/>
+    <circle cx="18" cy="16" r="4.5" fill="#ef4444" fill-opacity="0.85"/>
+    <circle cx="34" cy="16" r="4.5" fill="#f59e0b" fill-opacity="0.85"/>
+    <circle cx="50" cy="16" r="4.5" fill="#22c55e" fill-opacity="0.85"/>
+    <text x="184" y="20" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">zsh — ~/.agents/skills</text>
+
+    <text x="18" y="60" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">❯</text>
+    <text x="34" y="60" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">npx skills add yanix2445/skills --list</text>
+
+    <text x="18" y="90" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">✓</text>
+    <text x="34" y="90" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600">check-agent-quotas</text>
+    <text x="186" y="90" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">v1.0.0</text>
+    <text x="242" y="90" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">quotas 5h/7j sans tokens</text>
+
+    <line x1="18" y1="110" x2="448" y2="110" stroke="#1e293b" stroke-dasharray="3 4"/>
+
+    <text x="18" y="136" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">❯</text>
+    <text x="34" y="136" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">agent-quotas --llm</text>
+
+    <text x="18" y="162" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">codex</text>
+    <text x="68" y="162" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">|</text>
+    <text x="82" y="162" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">connected</text>
+    <text x="158" y="162" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">|</text>
+    <text x="172" y="162" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">5h=45%  7d=91%</text>
+
+    <text x="18" y="182" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">agy</text>
+    <text x="68" y="182" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">|</text>
+    <text x="82" y="182" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">connected</text>
+    <text x="158" y="182" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">|</text>
+    <text x="172" y="182" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">gem:75%  claude:100%</text>
+  </g>
+</svg>

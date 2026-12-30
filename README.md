@@ -1,24 +1,105 @@
-# Bibliothèque de skills
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/banner-light.svg" />
+  <img alt="yanix2445/skills — Bibliothèque de skills en Markdown pour Claude Code, Codex et Antigravity distribués via Vercel Skills" src=".github/banner-dark.svg" width="100%" />
+</picture>
 
-Chaque dossier sous `skills/` contient un skill autonome avec son guide, ses ressources et ses tests.
+# Skills
 
-## Catalogue
+Ma bibliothèque de skills  (`SKILL.md`) pour Claude Code, Codex et Antigravity. Tout est regroupé dans un seul dépôt versionné et s'installe avec Vercel Skills, sans recopier de fichiers entre `.claude/`, `.codex/` et `.gemini/` ni éditer `~/.agents/skills/` à la main.
 
-- [`check-agent-quotas`](skills/check-agent-quotas/SKILL.md) — Vérifie la présence, la connexion, le chemin binaire et les quotas 5h/7j restants de Codex, Antigravity et Claude Code via `agent-quotas` (terminal, `--llm`, `--json` et import Python).
+## Pourquoi ce dépôt
+
+En utilisant ces trois agents en parallèle, garder les mêmes instructions dans chaque dossier finit vite par dériver. Les catalogues communautaires comme `skills.sh` dépannent pour les besoins génériques, mais ils ne connaissent pas mes scripts locaux.
+
+Ici, chaque skill a son dossier sous `skills/`, porte ses propres tags (`<nom>-vX.Y.Z`) et se déploie sur les trois agents avec une commande. C'est mon dépôt perso, écrit et testé sur macOS (Apple Silicon), pas un catalogue multi-OS prêt à l'emploi : si tu reprends la structure ou un skill, vérifie ses prérequis avant.
 
 ## Installation avec Vercel Skills
 
-Il faut Node.js et un accès GitHub au dépôt privé. Pour consulter le catalogue puis installer le skill de ton choix dans ton profil utilisateur, utilise les commandes suivantes.
+Il te faut <kbd>Node.js</kbd> (`npx`).
 
 ```sh
+# Lister les skills du dépôt
 npx skills add yanix2445/skills --list
-npx skills add yanix2445/skills --skill nom-du-skill -g
+
+# Installer un skill en global (~/.agents/skills/)
+npx skills add yanix2445/skills --skill <nom-du-skill> -g
 ```
 
-Remplace `nom-du-skill` par le nom souhaité. Choisis les agents dans le menu, puis ouvre une nouvelle session. Vérifie les fichiers existants avant de confirmer un remplacement.
+<details>
+<summary>Voir la sortie de <code>npx skills add yanix2445/skills --list</code></summary>
 
-## Développement
+```text
+┌   skills
+│
+◇  Source: https://github.com/yanix2445/skills.git
+◇  Found 1 skill
+│
+◇  Available Skills
+│    check-agent-quotas
+│      Checks presence, sign-in state, CLI binary paths and remaining 5h/7d quotas
+│      for Codex, Antigravity and Claude Code via agent-quotas.
+│
+└  Use --skill <name> to install specific skills
+```
 
-Crée `skills/nom-du-skill/SKILL.md` et garde la documentation, les scripts, les ressources et les tests associés dans ce dossier. Utilise des chemins relatifs. Conserve les secrets et les données personnelles hors de Git.
+</details>
 
-Teste la détection depuis la racine avec `npx skills add . --list`. Suis les instructions de test du skill concerné. Nomme les versions par skill, par exemple `nom-du-skill-v1.0.0`, et conserve les tags existants.
+Choisis tes agents dans le menu interactif, puis ouvre une nouvelle session pour charger le skill. Si une version existe déjà sur ta machine, compare les diffs avant d'écraser une modif locale.
+
+## Skills disponibles
+
+Un seul skill publié pour le moment. J'ajoute les suivants quand ils ont tourné assez longtemps sur mon poste pour être fiables.
+
+| Skill | Version | Ce qu'il fait | Prérequis | Documentation |
+| :--- | :---: | :--- | :--- | :--- |
+| [`check-agent-quotas`](#check-agent-quotas) | `v1.0.0` | Vérifie présence, connexion, binaires et quotas 5 h / 7 jours de Codex, Antigravity et Claude Code via `agent-quotas` (zéro token LLM). | `agent-quotas` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/check-agent-quotas/SKILL.md) · [`usage.md`](skills/check-agent-quotas/references/usage.md) |
+
+### `check-agent-quotas`
+
+> [!NOTE]
+> Ce skill pilote mon CLI local `agent-quotas` (testé sur macOS avec Homebrew et `uv`), qui n'est pas hébergé dans ce dépôt. Toute la mise en place est détaillée dans [`references/usage.md`](skills/check-agent-quotas/references/usage.md).
+
+```sh
+npx skills add yanix2445/skills --skill check-agent-quotas -g
+```
+
+Exemple de sortie lue par l'agent (`agent-quotas --llm`) :
+
+```text
+codex  | connected    | 5h=45%(3h48m) 7d=91%(6j22h)
+agy    | connected    | gemini:5h=75%(4h43m),7d=94%(6j23h) claude:5h=100%,7d=100%
+claude | disconnected
+```
+
+<details>
+<summary>Autres modes couverts par le skill (<code>--json</code>, <code>--pretty</code>, Python)</summary>
+
+- `agent-quotas --json` : sortie JSON structurée (activée automatiquement dans un pipe)
+- `agent-quotas --pretty` : carte visuelle dans le terminal
+- `from agent_quotas import get_quotas` : import Python direct
+
+</details>
+
+## Organisation du dépôt
+
+```text
+.
+├── .github/                  # Bannières SVG (dark et light)
+├── docs/
+│   └── creer-un-skill.md     # Guide pour créer, tester et publier un skill
+├── skills/
+│   └── check-agent-quotas/
+│       ├── SKILL.md          # Instructions chargées par l'agent
+│       └── references/
+│           └── usage.md      # Référence complète lue à la demande
+├── LICENSE                   # Licence MIT
+├── README.md
+└── .gitignore
+```
+
+Chaque dossier sous `skills/` est autonome et n'utilise que des chemins relatifs. Les agents ne lisent pas ce dépôt mais la copie installée dans `~/.agents/skills/` via `npx skills add -g` : je peux modifier un skill ici sans casser une session en cours tant que je ne réinstalle pas.
+
+## Statut, documentation et licence
+
+Dépôt démarré en décembre 2026 et mis à jour au fil de mes besoins sur macOS, avec un tag indépendant par skill (`<nom>-vX.Y.Z`). Pour ajouter, tester ou publier un skill depuis cette structure, suis le guide [`docs/creer-un-skill.md`](docs/creer-un-skill.md). Publié sous licence [MIT](LICENSE).
