@@ -35,6 +35,10 @@ agent-quotas -a claude --llm   # Single line for Claude Code only
 agent-quotas --json
 agent-quotas -a agy --json
 agent-quotas | jq .            # Non-TTY stdout triggers JSON automatically
+
+# 4. Unattended / scheduled quota preflight (no transcript reads, offline uv cache, optional Codex thread verification)
+UV_OFFLINE=1 agent-quotas -a codex --no-tokens --json
+UV_OFFLINE=1 agent-quotas -a codex --no-tokens --thread-id "$CODEX_THREAD_ID" --json
 ```
 
 If a subprocess runs with a stripped `PATH` (cron, launchd, GUI app) that lacks `~/.local/bin`, invoke `~/.local/bin/agent-quotas` with `PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin"` so `/usr/bin/env -S uv` resolves Homebrew's `uv`.
@@ -67,34 +71,37 @@ claude | disconnected
 
 ```json
 {
-  "timestamp": "2026-12-30T08:24:50Z",
+  "timestamp": "2026-12-30T09:04:08Z",
   "agents": {
     "codex": {
       "present": true,
       "connected": true,
       "bin": "/opt/homebrew/bin/codex",
+      "usage_allowed": true,
+      "tokens_available": true,
+      "error": null,
       "quotas": {
         "5h": {
-          "remaining_pct": 64.0,
+          "remaining_pct": 27.0,
           "resets_at": "2026-12-30T12:48:39Z",
-          "resets_in_s": 15829,
-          "tokens": {
-            "input": 136783,
-            "cached": 9493684,
-            "output": 30025,
-            "total": 9660492
-          }
+          "resets_in_s": 13471,
+          "window_minutes": 300,
+          "source": "live",
+          "observed_at": "2026-12-30T09:04:08Z",
+          "expired_reset": false,
+          "scope": { "limit_id": "codex", "limit_name": null, "model_slug": null, "plan_type": "plus", "slot": "primary" },
+          "tokens": { "input": 291400, "cached": 20641200, "output": 68110, "total": 21000710 }
         },
         "7d": {
-          "remaining_pct": 80.0,
+          "remaining_pct": 74.0,
           "resets_at": "2027-01-06T02:46:38Z",
-          "resets_in_s": 584508,
-          "tokens": {
-            "input": 489920,
-            "cached": 36264674,
-            "output": 114681,
-            "total": 36869275
-          }
+          "resets_in_s": 582150,
+          "window_minutes": 10080,
+          "source": "live",
+          "observed_at": "2026-12-30T09:04:08Z",
+          "expired_reset": false,
+          "scope": { "limit_id": "codex", "limit_name": null, "model_slug": null, "plan_type": "plus", "slot": "secondary" },
+          "tokens": { "input": 644537, "cached": 47412190, "output": 152766, "total": 48209493 }
         }
       }
     },
@@ -102,30 +109,31 @@ claude | disconnected
       "present": true,
       "connected": true,
       "bin": "/opt/homebrew/bin/agy",
+      "usage_allowed": true,
+      "tokens_available": true,
+      "error": null,
       "quotas": {
         "gemini_5h": {
-          "remaining_pct": 64.5,
+          "remaining_pct": 30.2,
           "resets_at": "2026-12-30T10:44:50Z",
-          "resets_in_s": 8400,
-          "tokens": { "input": 801771, "cached": 8346425, "output": 165267, "total": 9313463 }
-        },
-        "gemini_7d": {
-          "remaining_pct": 61.5,
-          "resets_at": "2027-01-03T03:55:07Z",
-          "resets_in_s": 329417,
-          "tokens": { "input": 3360604, "cached": 45655495, "output": 520879, "total": 49536978 }
+          "resets_in_s": 6042,
+          "window_minutes": 300,
+          "source": "live",
+          "observed_at": "2026-12-30T09:04:08Z",
+          "expired_reset": false,
+          "scope": { "raw_id": "gemini-5h", "group": "Gemini Models", "models": ["Gemini Neon", "Gemini Carbon"] },
+          "tokens": { "input": 1105227, "cached": 13752962, "output": 226289, "total": 15084478 }
         },
         "claude_5h": {
-          "remaining_pct": 100.0,
-          "resets_at": null,
-          "resets_in_s": null,
-          "tokens": { "input": 0, "cached": 0, "output": 0, "total": 0 }
-        },
-        "claude_7d": {
-          "remaining_pct": 100.0,
-          "resets_at": null,
-          "resets_in_s": null,
-          "tokens": { "input": 0, "cached": 0, "output": 0, "total": 0 }
+          "remaining_pct": 90.5,
+          "resets_at": "2026-12-30T10:36:03Z",
+          "resets_in_s": 5517,
+          "window_minutes": 300,
+          "source": "live",
+          "observed_at": "2026-12-30T09:04:08Z",
+          "expired_reset": false,
+          "scope": { "raw_id": "3p-5h", "group": "Claude and GPT models", "models": ["Claude Opus 5.5", "Claude Sonnet 5.5"] },
+          "tokens": { "input": 16566, "cached": 11036, "output": 33, "total": 27635 }
         }
       }
     },
@@ -133,6 +141,9 @@ claude | disconnected
       "present": true,
       "connected": false,
       "bin": "/opt/homebrew/bin/claude",
+      "usage_allowed": null,
+      "tokens_available": false,
+      "error": "auth_required",
       "quotas": {}
     }
   }
@@ -141,10 +152,18 @@ claude | disconnected
 
 Field notes:
 - `agents`: ordered with `connected: true` entries first, followed by disconnected/absent entries in fixed order (`codex`, `agy`, `claude`).
-- `bin` (`string | null`): absolute path to the resolved CLI executable (prioritizing `/opt/homebrew/bin/<cli>`). Downstream scripts can execute this path directly instead of relying on `PATH`.
-- `remaining_pct` (`float`): `0.0` to `100.0`. Expired `resets_at` timestamps are automatically normalized to `100.0` with `resets_at: null`.
+- `bin` (`string | null`): absolute path to the resolved CLI executable (prioritizing `/opt/homebrew/bin/<cli>`). Strip before persisting sanitized public/watch reports.
+- `usage_allowed` (`bool | null`): backend permission (`ordinaryUsageAllowed` and spend/rate-limit checks on Codex; positive live quota on Antigravity/Claude; `null` on cached-only or failed reads). A `false` value overrides positive percentages.
+- `tokens_available` (`bool | null`): `true` when local transcript files exist on disk, `false` when no local transcript history exists on this machine, `null` when `--no-tokens` skips transcript reads.
+- `error` (`string | null`): `null` when healthy, otherwise `"not_installed"`, `"binary_missing"`, `"auth_required"`, `"unknown_thread"`, `"timeout"`, `"usage_denied"`, `"usage_unavailable"`, `"live_unavailable"`, or `"command_failed"`.
+- `remaining_pct` (`float`): `0.0` to `100.0`.
 - `resets_in_s` (`int | null`): seconds remaining until quota refresh (`null` when untouched at `100%`).
-- `tokens` (`{input, cached, output, total}`): local `.jsonl` session tokens consumed on this machine inside the active `[resets_at - window, now]` cycle (`0` when untouched at `100%`).
+- `window_minutes` (`int | null`): explicit provider duration (`300` for 5h, `10080` for 7d, or `null` if omitted — never guessed from `primary`/`secondary` position).
+- `source` (`"live" | "cache"`): `"live"` from active CLI/RPC control plane, `"cache"` from a non-expired Codex `.jsonl` header when live lookup fails (expired cached windows are discarded rather than converted into `100%`).
+- `observed_at` (`string | null`): UTC ISO-8601 timestamp of the live response or cached `.jsonl` event.
+- `expired_reset` (`bool`): `true` only if a live response returned a past `resets_at` that was normalized to `100.0%`.
+- `scope` (`object`): privacy-preserving bucket scope (`limit_id`, `plan_type`, optional `thread_provider`/`thread_model` on Codex; `raw_id`, `group`, `models` on Antigravity; `kind`, `model` on Claude Code).
+- `tokens` (`{input, cached, output, total} | null`): local `.jsonl` session tokens consumed on this machine inside `[resets_at - window, now]`, or `null` when `--no-tokens` is passed.
 
 ---
 
@@ -184,9 +203,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path.home() / "Developer/Echo/projects/cli-tools/output"))
 from agent_quotas import get_quotas
 
-report = get_quotas()          # or get_quotas("codex")
+report = get_quotas()  # or get_quotas("codex", include_tokens=False, thread_id="...")
 agy = report["agents"]["agy"]
-if agy["connected"] and agy["quotas"]["gemini_5h"]["remaining_pct"] >= 20.0:
+if agy["connected"] and agy["usage_allowed"] is True and agy["quotas"]["gemini_5h"]["remaining_pct"] >= 20.0:
     print("Ready:", agy["bin"])
 ```
 
