@@ -43,9 +43,9 @@ npx skills add yanix2445/skills --skill <nom-du-skill> -g
 │
 │    rss-feeds
 │      Fetches, filters, deduplicates and extracts Markdown from RSS, Atom and
-│      JSON Feed sources via rss-feeds. Use when checking tech watch or news
-│      feeds, filtering articles by tag or time/date window, extracting a full
-│      webpage article, managing saved feeds, or scripting RSS pipelines.
+│      JSON Feed sources (sites, GitHub, YouTube, Reddit) via rss-feeds. Use
+│      when checking tech watch or news feeds, running --new consumer digests,
+│      filtering by tag or time window, or extracting an article.
 │
 └  Use --skill <name> to install specific skills
 ```
@@ -61,7 +61,7 @@ Deux skills publiés pour le moment. J'ajoute les suivants quand ils ont tourné
 | Skill | Version | Ce qu'il fait | Prérequis | Documentation |
 | :--- | :---: | :--- | :--- | :--- |
 | [`check-agent-quotas`](#check-agent-quotas) | `v1.2.0` | Vérifie présence, connexion, binaires, quotas, provenance/portée et tokens consommés par session 5 h / 7 jours de Codex, Antigravity et Claude Code via `agent-quotas` (zéro token LLM). | `agent-quotas` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/check-agent-quotas/SKILL.md) · [`usage.md`](skills/check-agent-quotas/references/usage.md) |
-| [`rss-feeds`](#rss-feeds) | `v1.0.0` | Récupère, filtre par tags ou plages horaires/dates (`mn`, `h`, `J`, `HH:MM`, `JJ/MM/AAAA`), déduplique (`--new`) et extrait en Markdown des flux RSS, Atom et JSON Feed via `rss-feeds`. | `rss-feeds` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/rss-feeds/SKILL.md) · [`usage.md`](skills/rss-feeds/references/usage.md) |
+| [`rss-feeds`](#rss-feeds) | `v1.1.0` | Récupère, filtre par tags/mots-clés/exclusions ou plages horaires/dates, déduplique par marque-page (`--consumer`), archive sur 90 jours et extrait en Markdown des flux RSS, Atom et JSON Feed (sites, GitHub, YouTube, Reddit) via `rss-feeds`. | `rss-feeds` (macOS / Homebrew / `uv`) | [`SKILL.md`](skills/rss-feeds/SKILL.md) · [`usage.md`](skills/rss-feeds/references/usage.md) |
 
 ### `check-agent-quotas`
 
@@ -112,9 +112,9 @@ articles=2 feeds_ok=2/2
 <summary>Autres modes couverts par le skill (<code>extract</code>, <code>--new</code>, <code>--json</code>, OPML, Python)</summary>
 
 - `rss-feeds extract <url> --llm` : extraction Markdown complète d'un seul article (évite de charger tout un lot avec `--full`)
-- `rss-feeds --new -t secu --json` : suivi anti-doublon SQLite WAL + cache HTTP `304 Not Modified`
-- `rss-feeds --from "22/06/2022 10:22" --to "22/08/2022 12:00" --max 20` : plages horaires et calendaires en heure locale (été/hiver)
-- `rss-feeds import` / `export` : import et export d'abonnements OPML 2.0
+- `rss-feeds --new -c mail-matin -t secu --json` : marque-pages indépendants par automatisation + archive SQLite 90 jours + cache HTTP `304`
+- `rss-feeds add https://github.com/astral-sh/uv` / `https://www.youtube.com/@fireship` : conversion automatique GitHub Releases, chaînes YouTube et Reddit + exclusions anti-pubs (`-x`)
+- `rss-feeds check` : diagnostic en direct de la santé et de la latence des flux enregistrés
 - `from rss_feeds import fetch_feeds, extract_article` : import Python direct
 
 </details>
